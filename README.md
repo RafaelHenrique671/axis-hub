@@ -4,8 +4,8 @@ Plataforma multi-loja para gestão de catálogos, cardápios e painéis de admin
 
 - **Nome oficial da marca:** `axis hub` (sempre em minúsculas, monocromático)
 - **Versão atual:** `v0.01` (`01/01/2027`)
-- **Backend Supabase:** `catalogo-multi-loja` (`https://zrqdkihfpdvfabihxgar.supabase.co`, região São Paulo `sa-east-1`)
-- **Conta MasterADM atual (testes):** `henriraufa@gmail.com`
+- **Backend Supabase:** `catalogo-multi-loja` (`https://<SEU_PROJETO>.supabase.co`, região São Paulo `sa-east-1`)
+- **Conta MasterADM atual (testes):** `<SEU_EMAIL_MASTER_ADM>`
 
 ## Estrutura de painéis (v0.01)
 
@@ -44,8 +44,8 @@ order by s.name;
 <script src="catalog-adapter.js"></script>
 ```
 
-4. No `supabase-config.js`, use **apenas** a chave pública `Publishable key` (`sb_publishable_OoI1hXOd7mk8NpPszwKHIQ_oJbIiwdr`) — **nunca** a `service_role`.
-5. Faça login usando a conta **MasterADM** (`henriraufa@gmail.com`) via `window.AXIS_HUB_AUTH.signInAndRoute(email, password)`. Não é necessário criar usuários de lojistas durante a fase de testes.
+4. No `supabase-config.js`, use **apenas** a chave pública `Publishable key` (`<SUA_PUBLISHABLE_KEY>`) — **nunca** a `service_role`.
+5. Faça login usando a conta **MasterADM** (`<SEU_EMAIL_MASTER_ADM>`) via `window.AXIS_HUB_AUTH.signInAndRoute(email, password)`. Não é necessário criar usuários de lojistas durante a fase de testes.
 
 ## Como rodar local
 
