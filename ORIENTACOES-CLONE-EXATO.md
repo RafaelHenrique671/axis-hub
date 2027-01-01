@@ -102,7 +102,7 @@ proporcional, sem empurrar o formulário):
 - Campos e-mail e senha (com olho mostrar/ocultar senha).
 - Botão branco "Entrar", "esqueci minha senha" e "criar conta".
 - Backend previsto: Supabase Auth, projeto `catalogo-multi-loja`
-  (`https://zrqdkihfpdvfabihxgar.supabase.co`). Falta a Publishable key
+  (`https://<SEU_PROJETO>.supabase.co`). Falta a Publishable key
   pública para autenticar de verdade — sem ela, mostrar aviso honesto
   de que o acesso abre em breve, nunca fingir login.
 
