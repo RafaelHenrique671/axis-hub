@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>axis hub — Multi-Store Commerce OS</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #FAF8F6;
+      --surface: #FFFFFF;
+      --surface-soft: #F5F2EE;
+      --ink: #181822;
+      --ink-2: #525260;
+      --ink-3: #8A8A98;
+      --line: #ECE7E2;
+      --line-strong: #DFD8D1;
+      --coral: #FF5D47;
+      --magenta: #E64998;
+      --violet: #8B5CF6;
+      --grad: linear-gradient(135deg, #FF6B4A 0%, #E64998 52%, #8B5CF6 100%);
+      --grad-soft: linear-gradient(135deg, rgba(255,107,74,0.10) 0%, rgba(230,73,152,0.10) 52%, rgba(139,92,246,0.10) 100%);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--canvas);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; letter-spacing: -0.025em; }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Ambient unicorn top glow */
+    .ambient-bg {
+      background-image:
+        radial-gradient(640px 320px at 88% -6%, rgba(255, 93, 71, 0.09), transparent 70%),
+        radial-gradient(520px 300px at 65% -10%, rgba(139, 92, 246, 0.08), transparent 70%);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: 0 1px 2px rgba(24,24,34,0.03), 0 10px 28px -18px rgba(24,24,34,0.08);
+    }
+    .card-hover { transition: transform .18s cubic-bezier(.22,1,.36,1), box-shadow .18s ease, border-color .18s ease; }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      border-color: var(--line-strong);
+      box-shadow: 0 4px 12px rgba(24,24,34,0.05), 0 18px 36px -20px rgba(139,92,246,0.18);
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #FFFFFF;
+      font-weight: 600;
+      transition: transform .12s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .btn-primary:hover {
+      background: #272736;
+      box-shadow: 0 8px 20px -10px rgba(24,24,34,0.45);
+    }
+    .btn-primary:active { transform: scale(.98); }
+
+    .btn-gradient {
+      background: var(--grad);
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 8px 22px -10px rgba(230,73,152,0.55);
+      transition: transform .12s ease, filter .15s ease, box-shadow .18s ease;
+    }
+    .btn-gradient:hover { filter: brightness(1.04); box-shadow: 0 12px 26px -10px rgba(230,73,152,0.68); }
+    .btn-gradient:active { transform: scale(.98); }
+
+    .btn-ghost {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-weight: 500;
+      transition: background .15s ease, border-color .15s ease;
+    }
+    .btn-ghost:hover { background: var(--surface-soft); border-color: var(--line-strong); }
+
+    .nav-item {
+      color: var(--ink-2);
+      font-weight: 500;
+      transition: all .15s ease;
+    }
+    .nav-item:hover { background: rgba(24,24,34,0.04); color: var(--ink); }
+    .nav-item.active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(24,24,34,0.06), 0 0 0 1px var(--line);
+    }
+    .nav-item.active .nav-icon { color: var(--coral); }
+
+    .input-clean {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    .input-clean:focus {
+      border-color: var(--violet);
+      box-shadow: 0 0 0 3px rgba(139,92,246,0.12);
+    }
+
+    .grad-text {
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .orb-glow {
+      filter: drop-shadow(0 0 8px rgba(255,93,71,0.55));
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn .22s cubic-bezier(.22,1,.36,1); }
+  </style>
+</head>
+<body class="min-h-screen ambient-bg">
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- SIDEBAR (UNICORN SAAS) -->
+    <aside class="lg:w-64 lg:shrink-0 border-b lg:border-b-0 lg:border-r bg-[#F6F3EF]/80 backdrop-blur-md" style="border-color: var(--line);">
+      <div class="p-4 lg:p-5 flex lg:flex-col justify-between lg:justify-start gap-4 lg:h-full lg:sticky lg:top-0">
+
+        <!-- AXIS HUB BRAND MARK -->
+        <div class="flex items-center justify-between gap-3">
+          <button id="btnLogoHome" class="flex items-center gap-2.5 text-left group">
+            <svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+              <defs>
+                <linearGradient id="axisGrad" x1="12" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FF7A52"/>
+                  <stop offset="52%" stop-color="#EC4899"/>
+                  <stop offset="100%" stop-color="#8B5CF6"/>
+                </linearGradient>
+                <radialGradient id="orbGrad" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#FF835E"/>
+                  <stop offset="100%" stop-color="#FF473E"/>
+                </radialGradient>
+              </defs>
+              <line x1="32" y1="4" x2="32" y2="60" stroke="url(#axisGrad)" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="32" cy="32" r="20" stroke="url(#axisGrad)" stroke-width="2.6"/>
+              <circle cx="46.5" cy="18" r="6.8" fill="url(#orbGrad)" class="orb-glow"/>
+            </svg>
+            <div>
+              <div class="font-display text-[19px] font-semibold leading-none tracking-[-0.03em] text-[#181822]">axis hub</div>
+              <div class="text-[10px] font-medium text-[#8A8A98] mt-1 tracking-wide uppercase">Commerce OS</div>
+            </div>
+          </button>
+
+          <button id="btnMobileConnect" class="lg:hidden btn-gradient rounded-full px-3 py-1.5 text-xs flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Conectar
+          </button>
+        </div>
+
+        <!-- PRIMARY NAV -->
+        <nav class="hidden lg:flex flex-col gap-1 mt-2">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-[#8A8A98] px-3 mb-1">Workspace</div>
+          <button data-tab="hub" class="nav-item active rounded-xl px-3 py-2 text-[13px] flex items-center gap-2.5">
+            <i data-lucide="layout-grid" class="nav-icon w-4 h-4"></i> Visão Geral
+          </button>
+          <button data-tab="products" class="nav-item rounded-xl px-3 py-2 text-[13px] flex items-center gap-2.5">
+            <i data-lucide="package" class="nav-icon w-4 h-4"></i> Catálogo
+            <span id="navProdBadge" class="ml-auto text-[11px] tabular px-1.5 py-0.5 rounded-md bg-black/5 text-[#525260]">0</span>
+          </button>
+          <button data-tab="categories" class="nav-item rounded-xl px-3 py-2 text-[13px] flex items-center gap-2.5">
+            <i data-lucide="layers" class="nav-icon w-4 h-4"></i> Categorias
+          </button>
+          <button data-tab="storefront" class="nav-item rounded-xl px-3 py-2 text-[13px] flex items-center gap-2.5">
+            <i data-lucide="smartphone" class="nav-icon w-4 h-4"></i> Vitrine ao Vivo
+          </button>
+          <button data-tab="settings" class="nav-item rounded-xl px-3 py-2 text-[13px] flex items-center gap-2.5">
+            <i data-lucide="sliders-horizontal" class="nav-icon w-4 h-4"></i> Marca &amp; Config
+          </button>
+        </nav>
+
+        <!-- STORES LIST IN SIDEBAR -->
+        <div class="hidden lg:block mt-4 pt-4 border-t" style="border-color: var(--line);">
+          <div class="flex items-center justify-between px-3 mb-2">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-[#8A8A98]">Lojas Ativas</span>
+            <button id="btnSideNewStore" title="Nova loja" class="text-[#8A8A98] hover:text-[#181822] transition"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button>
+          </div>
+          <div id="sidebarStores" class="space-y-1"></div>
+        </div>
+
+        <!-- MASTERADM ACCOUNT CARD -->
+        <div class="hidden lg:block mt-auto pt-4">
+          <div class="rounded-2xl p-3 bg-white border" style="border-color: var(--line);">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0" style="background: var(--grad);">RH</div>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-semibold truncate">Rafael Henrique</div>
+                <div id="sideRoleText" class="text-[10px] text-[#8A8A98] truncate">MasterADM · Prévia Local</div>
+              </div>
+            </div>
+            <button id="btnOpenSupabase" class="mt-2.5 w-full btn-ghost rounded-xl py-1.5 text-xs flex items-center justify-center gap-1.5">
+              <i data-lucide="key-round" class="w-3.5 h-3.5 text-[#E64998]"></i>
+              <span>Conectar Supabase</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- MOBILE NAV TABS -->
+      <div class="lg:hidden px-4 pb-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button data-tab="hub" class="nav-item active rounded-full px-3.5 py-1.5 text-xs whitespace-nowrap">Hub</button>
+        <button data-tab="products" class="nav-item rounded-full px-3.5 py-1.5 text-xs whitespace-nowrap">Catálogo</button>
+        <button data-tab="categories" class="nav-item rounded-full px-3.5 py-1.5 text-xs whitespace-nowrap">Categorias</button>
+        <button data-tab="storefront" class="nav-item rounded-full px-3.5 py-1.5 text-xs whitespace-nowrap">Vitrine</button>
+        <button data-tab="settings" class="nav-item rounded-full px-3.5 py-1.5 text-xs whitespace-nowrap">Config</button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- TOP BAR -->
+      <header class="sticky top-0 z-20 border-b bg-[#FAF8F6]/85 backdrop-blur-md" style="border-color: var(--line);">
+        <div class="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2 text-sm min-w-0">
+            <span class="text-[#8A8A98] hidden sm:inline">axis hub</span>
+            <span class="text-[#DFD8D1] hidden sm:inline">/</span>
+            <span id="crumbCurrent" class="font-display font-semibold text-[#181822] truncate">Visão Geral</span>
+            <span id="connPill" class="ml-1 inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/80 whitespace-nowrap">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Prévia Local
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <select id="storeSwitcher" aria-label="Trocar loja" class="input-clean rounded-full px-3.5 py-1.5 text-xs font-medium cursor-pointer"></select>
+            <button id="btnSyncNow" class="hidden btn-ghost rounded-full px-3 py-1.5 text-xs items-center gap-1.5">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span class="hidden sm:inline">Sync</span>
+            </button>
+            <button id="btnTopNewStore" class="btn-gradient rounded-full px-4 py-1.5 text-xs flex items-center gap-1.5 whitespace-nowrap">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Nova Loja
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- PAGE BODY -->
+      <main class="max-w-6xl w-full mx-auto px-4 sm:px-8 py-7 space-y-7 flex-1">
+
+        <!-- TAB: HUB OVERVIEW -->
+        <section id="tab-hub" class="tab-panel space-y-7 fade-in">
+          <!-- HERO HEADER -->
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full mb-2.5" style="background: var(--grad-soft); color: #C23B7D;">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#FF5D47]"></span>
+                MasterADM · Multi-Tenant Workspace
+              </div>
+              <h1 class="font-display text-2xl sm:text-3xl font-bold text-[#181822]">
+                Todas as suas lojas em um único <span class="grad-text">eixo</span>.
+              </h1>
+              <p class="text-sm text-[#525260] mt-1">Gerencie catálogos, preços, fotos e vitrines em tempo real no Supabase.</p>
+            </div>
+            <button id="btnHeroConnect" class="btn-primary rounded-full px-4 py-2 text-xs sm:text-sm inline-flex items-center gap-2 self-start sm:self-auto">
+              <i data-lucide="database" class="w-4 h-4 text-[#FF7A52]"></i> Conectar Modo Live
+            </button>
+          </div>
+
+          <!-- BENTO METRICS -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="card rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-[#8A8A98]">Lojas Ativas</span>
+                <span class="w-7 h-7 rounded-lg flex items-center justify-center" style="background: var(--grad-soft);"><i data-lucide="store" class="w-3.5 h-3.5 text-[#E64998]"></i></span>
+              </div>
+              <div id="hubKpiStores" class="font-display text-3xl font-bold tabular mt-3">3</div>
+              <div class="text-[11px] text-emerald-600 font-medium mt-1">100% operacionais</div>
+            </div>
+
+            <div class="card rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-[#8A8A98]">Produtos Totais</span>
+                <span class="w-7 h-7 rounded-lg flex items-center justify-center bg-violet-50"><i data-lucide="package" class="w-3.5 h-3.5 text-violet-600"></i></span>
+              </div>
+              <div id="hubKpiProducts" class="font-display text-3xl font-bold tabular mt-3">99</div>
+              <div class="text-[11px] text-[#8A8A98] mt-1">sincronizados no schema</div>
+            </div>
+
+            <div class="card rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-[#8A8A98]">Categorias</span>
+                <span class="w-7 h-7 rounded-lg flex items-center justify-center bg-orange-50"><i data-lucide="layers" class="w-3.5 h-3.5 text-[#FF5D47]"></i></span>
+              </div>
+              <div id="hubKpiCats" class="font-display text-3xl font-bold tabular mt-3">21</div>
+              <div class="text-[11px] text-[#8A8A98] mt-1">modulares por loja</div>
+            </div>
+
+            <div class="card rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-[#8A8A98]">Status do Banco</span>
+                <span class="w-7 h-7 rounded-lg flex items-center justify-center bg-emerald-50"><i data-lucide="activity" class="w-3.5 h-3.5 text-emerald-600"></i></span>
+              </div>
+              <div id="hubKpiMode" class="font-display text-xl font-bold mt-4 text-[#181822]">Prévia Local</div>
+              <div class="text-[11px] text-[#8A8A98] mt-1 truncate font-mono-code">sa-east-1 · São Paulo</div>
+            </div>
+          </div>
+
+          <!-- STORES GRID -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-display text-base font-bold text-[#181822]">Lojas conectadas</h2>
+              <span class="text-xs text-[#8A8A98]">Clique para abrir o catálogo ou a vitrine</span>
+            </div>
+            <div id="hubStoresGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+          </div>
+        </section>
+
+        <!-- TAB: PRODUCTS -->
+        <section id="tab-products" class="tab-panel hidden space-y-5 fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 id="prodStoreHeading" class="font-display text-2xl font-bold">Catálogo</h2>
+              <p class="text-xs text-[#8A8A98] mt-0.5">Edite preços, fotos e disponibilidade com atualização instantânea.</p>
+            </div>
+            <button id="btnNewProduct" class="btn-gradient rounded-full px-4 py-2 text-xs sm:text-sm inline-flex items-center gap-1.5 self-start sm:self-auto">
+              <i data-lucide="plus" class="w-4 h-4"></i> Novo Produto
+            </button>
+          </div>
+
+          <div class="card rounded-2xl p-3 flex flex-col sm:flex-row gap-2.5">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-[#8A8A98] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="searchInput" type="text" placeholder="Buscar produto, sabor ou SKU..." class="input-clean w-full rounded-xl pl-10 pr-3 py-2 text-sm" />
+            </div>
+            <select id="catFilter" class="input-clean rounded-xl px-3 py-2 text-sm"></select>
+            <select id="statusFilter" class="input-clean rounded-xl px-3 py-2 text-sm">
+              <option value="all">Todos os status</option>
+              <option value="active">Ativos</option>
+              <option value="paused">Pausados</option>
+              <option value="featured">Destaques</option>
+            </select>
+          </div>
+
+          <div id="productsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+        </section>
+
+        <!-- TAB: CATEGORIES -->
+        <section id="tab-categories" class="tab-panel hidden space-y-5 fade-in">
+          <div>
+            <h2 class="font-display text-2xl font-bold">Categorias</h2>
+            <p class="text-xs text-[#8A8A98] mt-0.5">Organize as seções do cardápio ou catálogo da loja ativa.</p>
+          </div>
+          <div class="card rounded-2xl p-4 flex flex-col sm:flex-row gap-2.5">
+            <input id="newCatLabel" type="text" placeholder="Ex: Lançamentos, Especiais da Casa..." class="input-clean flex-1 rounded-xl px-3.5 py-2 text-sm" />
+            <button id="btnAddCat" class="btn-primary rounded-xl px-5 py-2 text-sm inline-flex items-center justify-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i> Criar Categoria
+            </button>
+          </div>
+          <div id="categoriesList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </section>
+
+        <!-- TAB: LIVE STOREFRONT PREVIEW -->
+        <section id="tab-storefront" class="tab-panel hidden fade-in">
+          <div class="flex flex-col items-center">
+            <div class="text-center mb-5">
+              <h2 class="font-display text-xl font-bold">Vitrine ao Vivo</h2>
+              <p class="text-xs text-[#8A8A98] mt-0.5">Simulação mobile instantânea do que o cliente enxerga.</p>
+            </div>
+            <div class="w-full max-w-[390px] rounded-[2.6rem] p-3 bg-[#181822] shadow-2xl border-4 border-[#2B2B38]">
+              <div class="w-24 h-1.5 rounded-full mx-auto mb-3 bg-white/15"></div>
+              <div class="rounded-[2rem] overflow-hidden bg-[#FAF8F6] text-[#181822] p-4 min-h-[560px]">
+                <div class="flex items-start justify-between gap-2 pb-3 border-b border-[#ECE7E2]">
+                  <div>
+                    <div id="previewStoreName" class="font-display text-lg font-bold leading-tight"></div>
+                    <div id="previewStoreTag" class="text-[11px] text-[#525260] mt-0.5"></div>
+                  </div>
+                  <span id="previewWaBadge" class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">WhatsApp</span>
+                </div>
+                <div id="previewCatsBar" class="flex gap-1.5 overflow-x-auto no-scrollbar py-3"></div>
+                <div id="previewItems" class="space-y-2 max-h-[430px] overflow-y-auto pr-0.5"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: SETTINGS -->
+        <section id="tab-settings" class="tab-panel hidden fade-in">
+          <div class="card rounded-2xl p-6 max-w-2xl space-y-5">
+            <div>
+              <h2 class="font-display text-xl font-bold">Marca &amp; Configurações</h2>
+              <p class="text-xs text-[#8A8A98] mt-0.5">Personalize identidade, WhatsApp e localização da loja selecionada.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="text-xs font-medium text-[#525260] block mb-1.5">Nome da loja</label>
+                <input id="setName" type="text" class="input-clean w-full rounded-xl px-3.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="text-xs font-medium text-[#525260] block mb-1.5">WhatsApp (com DDI)</label>
+                <input id="setWhatsapp" type="text" placeholder="5571999999999" class="input-clean w-full rounded-xl px-3.5 py-2 text-sm font-mono-code" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="text-xs font-medium text-[#525260] block mb-1.5">Tagline</label>
+                <input id="setTagline" type="text" class="input-clean w-full rounded-xl px-3.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="text-xs font-medium text-[#525260] block mb-1.5">Bairro / Endereço</label>
+                <input id="setAddress" type="text" class="input-clean w-full rounded-xl px-3.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="text-xs font-medium text-[#525260] block mb-1.5">Cidade / UF</label>
+                <input id="setCity" type="text" class="input-clean w-full rounded-xl px-3.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="text-xs font-medium text-[#525260] block mb-1.5">Cor da marca</label>
+                <div class="flex items-center gap-2">
+                  <input id="setAccent" type="color" class="w-10 h-10 rounded-xl border border-[#DFD8D1] bg-white cursor-pointer" />
+                  <input id="setAccentHex" type="text" class="input-clean flex-1 rounded-xl px-3 py-2 text-sm font-mono-code" />
+                </div>
+              </div>
+            </div>
+            <button id="btnSaveSettings" class="btn-gradient rounded-full px-6 py-2.5 text-sm inline-flex items-center gap-2">
+              <i data-lucide="check" class="w-4 h-4"></i> Salvar Alterações
+            </button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: CONECTAR SUPABASE / LOGIN -->
+  <div id="supabaseModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#181822]/45 backdrop-blur-sm">
+    <div class="card w-full max-w-md rounded-3xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl flex items-center justify-center" style="background: var(--grad-soft);"><i data-lucide="shield-check" class="w-4 h-4 text-[#E64998]"></i></span>
+          <h3 class="font-display text-base font-bold">Conectar Supabase Live</h3>
+        </div>
+        <button id="btnCloseSupabase" class="p-1.5 rounded-full hover:bg-black/5 text-[#525260]"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs font-medium text-[#525260] block mb-1">Project URL</label>
+          <input id="sbUrl" type="text" value="https://zrqdkihfpdvfabihxgar.supabase.co" class="input-clean w-full rounded-xl px-3 py-2 text-xs font-mono-code" />
+        </div>
+        <div>
+          <label class="text-xs font-medium text-[#525260] block mb-1">Publishable / Anon Public Key</label>
+          <input id="sbKey" type="text" placeholder="sb_publishable_... ou eyJhbGciOi..." class="input-clean w-full rounded-xl px-3 py-2 text-xs font-mono-code" />
+        </div>
+        <div class="border-t pt-3 space-y-2.5" style="border-color: var(--line);">
+          <div>
+            <label class="text-xs font-medium text-[#525260] block mb-1">E-mail MasterADM</label>
+            <input id="sbEmail" type="email" placeholder="seu-email@dominio.com" class="input-clean w-full rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs font-medium text-[#525260] block mb-1">Senha</label>
+            <input id="sbPass" type="password" placeholder="••••••••" class="input-clean w-full rounded-xl px-3 py-2 text-sm" />
+          </div>
+        </div>
+      </div>
+
+      <div id="sbStatusMsg" class="text-xs hidden rounded-xl p-3 border"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button id="btnSbSignOut" class="hidden btn-ghost rounded-full px-3.5 py-2 text-xs text-red-600">Sair</button>
+        <div class="flex gap-2 ml-auto">
+          <button id="btnSbReadOnly" class="btn-ghost rounded-full px-3.5 py-2 text-xs">Só Leitura</button>
+          <button id="btnSbLogin" class="btn-gradient rounded-full px-4 py-2 text-xs">Entrar Live</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NOVA LOJA -->
+  <div id="newStoreModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#181822]/45 backdrop-blur-sm">
+    <div class="card w-full max-w-md rounded-3xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-base font-bold">Nova Loja no Axis Hub</h3>
+        <button id="btnCloseNewStore" class="p-1.5 rounded-full hover:bg-black/5 text-[#525260]"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="newStoreForm" class="space-y-3">
+        <div>
+          <label class="text-xs font-medium text-[#525260] block mb-1">Nome da loja *</label>
+          <input id="nsName" type="text" required placeholder="Ex: Burger da Praça" class="input-clean w-full rounded-xl px-3.5 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-medium text-[#525260] block mb-1">Segmento</label>
+            <select id="nsType" class="input-clean w-full rounded-xl px-3 py-2 text-sm">
+              <option value="catalog">Catálogo</option>
+              <option value="pizzeria">Pizzaria</option>
+              <option value="sushi">Sushi / Delivery</option>
+              <option value="wholesale">Atacado</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-medium text-[#525260] block mb-1">Cor da marca</label>
+            <input id="nsAccent" type="color" value="#8B5CF6" class="w-full h-10 rounded-xl border border-[#DFD8D1] bg-white cursor-pointer" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-medium text-[#525260] block mb-1">Cidade</label>
+          <input id="nsCity" type="text" placeholder="Salvador - BA" class="input-clean w-full rounded-xl px-3.5 py-2 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btnCancelNewStore" class="btn-ghost rounded-full px-4 py-2 text-xs">Cancelar</button>
+          <button type="submit" class="btn-gradient rounded-full px-5 py-2 text-xs">Criar Loja</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PRODUTO -->
+  <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#181822]/45 backdrop-blur-sm">
+    <div class="card w-full max-w-lg rounded-3xl p-6 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="productModalTitle" class="font-display text-base font-bold">Novo Produto</h3>
+        <button id="btnCloseProductModal" class="p-1.5 rounded-full hover:bg-black/5 text-[#525260]"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="productForm" class="space-y-3">
+        <input id="pOriginalId" type="hidden" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label class="text-xs font-medium text-[#525260] block mb-1">Nome *</label>
+            <input id="pName" type="text" required class="input-clean w-full rounded-xl px-3.5 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs font-medium text-[#525260] block mb-1">Categoria *</label>
+            <select id="pCat" class="input-clean w-full rounded-xl px-3 py-2 text-sm"></select>
+          </div>
+          <div>
+            <label class="text-xs font-medium text-[#525260] block mb-1">Preço (R$) *</label>
+            <input id="pPrice" type="number" step="0.01" min="0" required class="input-clean w-full rounded-xl px-3.5 py-2 text-sm tabular" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="text-xs font-medium text-[#525260] block mb-1">Descrição</label>
+            <textarea id="pDesc" rows="2" class="input-clean w-full rounded-xl px-3.5 py-2 text-sm"></textarea>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="text-xs font-medium text-[#525260] block mb-1">Foto (Upload ou URL)</label>
+            <div class="flex items-center gap-2">
+              <label class="btn-ghost rounded-xl px-3 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer shrink-0">
+                <i data-lucide="upload" class="w-3.5 h-3.5 text-[#E64998]"></i> Enviar
+                <input id="pImgFile" type="file" accept="image/*" class="hidden" />
+              </label>
+              <input id="pImgUrl" type="text" placeholder="https://..." class="input-clean flex-1 rounded-xl px-3 py-2 text-xs" />
+            </div>
+          </div>
+          <div class="flex items-center gap-5 sm:col-span-2 pt-1">
+            <label class="flex items-center gap-2 text-sm cursor-pointer"><input id="pActive" type="checkbox" checked class="w-4 h-4 accent-[#E64998]" /> Ativo</label>
+            <label class="flex items-center gap-2 text-sm cursor-pointer"><input id="pFeatured" type="checkbox" class="w-4 h-4 accent-[#E64998]" /> Destaque</label>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btnCancelProduct" class="btn-ghost rounded-full px-4 py-2 text-xs">Cancelar</button>
+          <button type="submit" class="btn-gradient rounded-full px-5 py-2 text-xs">Salvar Produto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden rounded-full px-4 py-2.5 text-xs font-semibold shadow-xl bg-[#181822] text-white"></div>
+
+  <script>
+    const DEFAULT_SB_URL = "https://zrqdkihfpdvfabihxgar.supabase.co";
+    const INITIAL_STORES = [{"slug": "laercio", "name": "Laércio Moda Atacado", "tagline": "Catálogo atacado com grade e pedido mínimo", "whatsapp": "", "address": "Moda Center", "city": "Pernambuco", "store_type": "wholesale", "theme": {"bg": "#0c0b09", "panel": "#161513", "accent": "#c9a227", "accent2": "#e3bc3f", "text": "#f4f1ea"}, "settings": {"min_qty": 10, "extra_label": "Mínimo de peças no pedido", "attr_hint": "Cores separadas por vírgula (ex: Marinho, Preto, Branco)"}, "categories": [{"slug": "polos", "label": "Polos", "active": true}, {"slug": "camisetas", "label": "Camisetas", "active": true}, {"slug": "dri-fit", "label": "Dri Fit", "active": true}, {"slug": "times", "label": "Times", "active": true}, {"slug": "calcas", "label": "Calças", "active": true}, {"slug": "bermudas", "label": "Bermudas & Shorts", "active": true}, {"slug": "bones", "label": "Bonés", "active": true}, {"slug": "inverno", "label": "Inverno", "active": true}], "products": [{"id": "polo-luxo", "cat": "polos", "name": "Polo Luxo", "price": 55.0, "promo_price": null, "price_label": "unid. atacado", "desc": "Polo de presença pra vitrine, com cores e modelos variados no catálogo da loja. Toque na cor e confira a foto real da peça.", "img": "", "active": true, "featured": true, "attrs": {"colors": ["Marinho", "Azul Claro", "Preto", "Verde", "Vermelho", "Bege", "Branco"], "sizes": ["P", "M", "G", "GG"]}}, {"id": "polo-basica", "cat": "polos", "name": "Polo Básica", "price": 26.0, "promo_price": null, "price_label": "unid. atacado", "desc": "A polo de giro da loja: preço de entrada, cores comerciais e grade pra montar o pedido sem travar no mínimo.", "img": "", "active": true, "featured": true, "attrs": {"colors": ["Verde", "Branco", "Bege", "Marinho", "Vermelho"], "sizes": ["P", "M", "G", "GG"]}}, {"id": "polo-tecnologia", "cat": "polos", "name": "Polo Tecnologia", "price": 65.0, "promo_price": null, "price_label": "unid. atacado", "desc": "Polo com visual tecnológico e fechamento diferenciado. Confira a cor na foto real antes de lançar a grade.", "img": "", "active": true, "featured": true, "attrs": {"colors": ["Cinza Escuro", "Cinza Claro", "Preto", "Branco", "Marinho"], "sizes": ["P", "M", "G", "GG"]}}, {"id": "polo-texturizada", "cat": "polos", "name": "Polo Texturizada", "price": 42.0, "promo_price": null, "price_label": "unid. atacado", "desc": "Textura aparente e caimento arrumado pra cliente que procura polo fora do básico.", "img": "", "active": true, "featured": true, "attrs": {"colors": ["Bege", "Preto", "Branco", "Marinho"], "sizes": ["P", "M", "G", "GG"]}}, {"id": "camisa-polo-trico", "cat": "polos", "name": "Camisa Polo Tricô", "price": 40.0, "promo_price": null, "price_label": "unid. atacado", "desc": "Polo em tricô, com textura e listras em parte dos modelos fotografados pela loja.", "img": "", "active": true, "featured": false, "attrs": {"colors": ["Branco", "Verde Petróleo", "Grafite", "Marrom"], "sizes": ["P", "M", "G", "GG"]}}, {"id": "camisa-algodao-30-1", "cat": "camisetas", "name": "Camisa Algodão 30.1", "price": 18.0, "promo_price": null, "price_label": "unid. atacado", "desc": "Camiseta algodão 30.1, o preço de entrada do catálogo pra compor grade e fechar o mínimo misturando modelos.", "img": "", "active": true, "featured": false, "attrs": {"colors": ["Bege", "Verde", "Mostarda", "Vermelho", "Branco"], "sizes": ["P", "M", "G", "GG"]}}, {"id": "peruana-40-1", "cat": "camisetas", "name": "Peruana 40.1", "price": 36.0, "promo_price": null, "price_label": "unid. atacado", "desc": "Camiseta fio 40.1 com acabamento premium nas fotos da loja e cores de giro rápido.", "img": "", "active": true, "featured": false, "attrs": {"colors": ["Vermelho", "Branco", "Verde Oliva", "Bege"], "sizes": ["P", "M", "G", "GG"]}}, {"id": "camisa-texturizada", "cat": "camisetas", "name": "Camisa Texturizada", "price": 30.0, "promo_price": null, "price_label": "unid. atacado", "desc": "Camiseta texturizada em cores lisas, fotografada peça a peça no catálogo da loja.", "img": "", "active": true, "featured": false, "attrs": {"colors": ["Azul Claro", "Bege", "Preto", "Vinho", "Verde"], "sizes": ["P", "M", "G", "GG"]}}, {"id": "oversized-30-1-premium", "cat": "camisetas", "name": "Oversized 30.1 Premium", "price": 33.0, "promo_price": null, "price_label": "unid. atacado", "desc": "Modelagem oversized 30.1 premium com estampas variadas — confirme a estampa disponível ao fechar o pedido.", "img": "", "active": true, "featured": false, "attrs": {"colors": ["Branco", "Preto", "Vermelho", "Verde", "Bege"], "sizes": ["P", "M", "G", "GG"]}}, {"id": "camisa-jersey", "cat": "camisetas", "name": "Camisa Jersey", "price": 52.0, "promo_price": null, "price_label": "unid. atacado", "desc": "Camisa jersey com estampas variadas nas fotos da loja. Escolha a cor e confirme o modelo disponível.", "img": "", "active": true, "featured": false, "attrs": {"colors": ["Verde", "Vermelho", "Preto", "Branco", "Marinho"], "sizes": ["P", "M", "G", "GG"]}}, {"id": "conjunto-dri-fit", "cat": "dri-fit", "name": "Conjunto Dri Fit", "price": 38.0, "promo_price": null, "price_label": "unid. atacado", "desc": "Conjunto camisa + short em tecido dri fit, fotografado nas cores reais do catálogo.", "img": "", "active": true, "featured": false, "attrs": {"colors": ["Azul Claro", "Grafite", "Marinho", "Branco", "Vermelho", "Azul Royal"], "sizes": ["P", "M", "G", "GG"]}}, {"id": "camisa-longa-dri-fit", "cat": "dri-fit", "name": "Camisa Longa Dri Fit", "price": 45.0, "promo_price": null, "price_label": "unid. atacado", "desc": "Camisa de manga longa dri fit pra treino e dia a dia, nas cores fotografadas pela loja.", "img": "", "active": true, "featured": false, "attrs": {"colors": ["Bege", "Verde", "Preto", "Cinza"], "sizes": ["P", "M", "G", "GG"]}}, {"id": "short-dri-fit", "cat": "dri-fit", "name": "Short Dri Fit", "price": 39.0, "promo_price": null, "price_label": "unid. atacado", "desc": "Short dri fit leve pra treino, com listras laterais nos modelos fotografados.", "img": "", "active": true, "featured": false, "attrs": {"colors": ["Branco", "Bege", "Marinho", "Preto", "Azul Claro"], "sizes": ["P", "M", "G", "GG"]}}, {"id": "tailandesa-time", "cat": "times", "name": "Tailandesa Time", "price": 65.0, "promo_price": null, "price_label": "unid. atacado", "desc": "Camisa tailandesa de time em modelos variados — escolha a cor e confirme o modelo disponível com a loja.", "img": "", "active": true, "featured": false, "attrs": {"colors": ["Branco", "Preto", "Verde", "Vermelho", "Azul Claro"], "sizes": ["P", "M", "G", "GG"]}}, {"id": "calca-jeans", "cat": "calcas", "name": "Calça Jeans", "price": 42.0, "promo_price": null, "price_label": "unid. atacado", "desc": "Calça jeans básica em lavagens comerciais, do grafite ao azul. Grade numérica pra não perder venda.", "img": "", "active": true, "featured": false, "attrs": {"colors": ["Grafite", "Cinza Escuro", "Azul", "Preto"], "sizes": ["P", "M", "G", "GG"]}}, {"id": "calca-premium", "cat": "calcas", "name": "Calça Premium", "price": 75.0, "promo_price": null, "price_label": "unid. atacado", "desc": "Jeans premium fotografado pela loja em lavagens escuras e médias.", "img": "", "active": true, "featured": false, "attrs": {"colors": ["Grafite", "Marinho", "Azul"], "sizes": ["P", "M", "G", "GG"]}}, {"id": "calca-jogador", "cat": "calcas", "name": "Calça Jogador", "price": 70.0, "promo_price": null, "price_label": "unid. atacado", "desc": "Modelagem jogador, mais ajustada, em lavagens do preto ao cinza.", "img": "", "active": true, "featured": false, "attrs": {"colors": ["Preto", "Azul Escuro", "Azul Médio", "Cinza"], "sizes": ["P", "M", "G", "GG"]}}, {"id": "calca-sport-fino", "cat": "calcas", "name": "Calça Sport Fino", "price": 55.0, "promo_price": null, "price_label": "unid. atacado", "desc": "Sport fino de caimento arrumado, fotografado no corpo e dobrado nas cores da loja.", "img": "", "active": true, "featured": false, "attrs": {"colors": ["Preto", "Bege", "Marinho", "Off-white", "Caqui"], "sizes": ["P", "M", "G", "GG"]}}, {"id": "bermuda-brim", "cat": "bermudas", "name": "Bermuda Brim", "price": 38.0, "promo_price": null, "price_label": "unid. atacado", "desc": "Bermuda em brim com cores terrosas e neutras, fotografada em composição pela loja.", "img": "", "active": true, "featured": false, "attrs": {"colors": ["Terracota", "Azul Claro", "Caqui", "Marinho"], "sizes": ["P", "M", "G", "GG"]}}, {"id": "bermuda-cargo", "cat": "bermudas", "name": "Bermuda Cargo", "price": 60.0, "promo_price": null, "price_label": "unid. atacado", "desc": "Bermuda cargo com bolsos laterais, em cores neutras de giro fácil.", "img": "", "active": true, "featured": false, "attrs": {"colors": ["Caqui", "Branco", "Preto"], "sizes": ["P", "M", "G", "GG"]}}, {"id": "bermuda-jeans", "cat": "bermudas", "name": "Bermuda Jeans", "price": 37.0, "promo_price": null, "price_label": "unid. atacado", "desc": "Bermuda jeans em lavagens do azul claro ao preto, fotografada pela loja.", "img": "", "active": true, "featured": false, "attrs": {"colors": ["Azul Claro", "Preto", "Azul Médio", "Marinho"], "sizes": ["P", "M", "G", "GG"]}}, {"id": "short-sarja", "cat": "bermudas", "name": "Short Sarja", "price": 37.0, "promo_price": null, "price_label": "unid. atacado", "desc": "Short em sarja de estilo casual, nas cores fotografadas no catálogo.", "img": "", "active": true, "featured": false, "attrs": {"colors": ["Marinho", "Verde", "Marrom", "Branco", "Azul Claro"], "sizes": ["P", "M", "G", "GG"]}}, {"id": "short-premium", "cat": "bermudas", "name": "Short Premium", "price": 39.0, "promo_price": null, "price_label": "unid. atacado", "desc": "Short premium em cores vivas e neutras, fotografado peça a peça pela loja.", "img": "", "active": true, "featured": false, "attrs": {"colors": ["Branco", "Preto", "Marinho", "Azul", "Vermelho", "Grafite"], "sizes": ["P", "M", "G", "GG"]}}, {"id": "bone", "cat": "bones", "name": "Boné", "price": 20.0, "promo_price": null, "price_label": "unid. atacado", "desc": "Boné de aba curva, item de balcão pra completar o pedido e girar no caixa.", "img": "", "active": true, "featured": false, "attrs": {"colors": ["Marinho", "Branco", "Mostarda", "Bege", "Verde"], "sizes": ["P", "M", "G", "GG"]}}, {"id": "bone-premium", "cat": "bones", "name": "Boné Premium", "price": 32.0, "promo_price": null, "price_label": "unid. atacado", "desc": "Boné premium fotografado em várias cores no catálogo da loja.", "img": "", "active": true, "featured": false, "attrs": {"colors": ["Preto", "Azul", "Branco", "Bege", "Verde", "Vermelho"], "sizes": ["P", "M", "G", "GG"]}}, {"id": "sueter", "cat": "inverno", "name": "Suéter", "price": 35.0, "promo_price": null, "price_label": "unid. atacado", "desc": "Suéter de tricô em cores neutras e listras, pra grade de inverno da sua loja.", "img": "", "active": true, "featured": false, "attrs": {"colors": ["Preto", "Cinza", "Marrom", "Branco", "Marinho", "Bege"], "sizes": ["P", "M", "G", "GG"]}}]}, {"slug": "calangos", "name": "Calango's Pizza", "tagline": "Pizza grande meia a meia e combos com refri 1L grátis", "whatsapp": "", "address": "Mata Escura", "city": "Salvador - BA", "store_type": "pizzeria", "theme": {"bg": "#0A0A0A", "panel": "#161310", "accent": "#EBA305", "accent2": "#FFC53D", "text": "#FFF6E8"}, "settings": {"min_qty": 1, "extra_label": "Regra de entrega / combo", "attr_hint": "Tag de destaque (ex: A FAVORITA, MAIS PEDIDA)"}, "categories": [{"slug": "combos", "label": "Ofertas Combo", "active": true}, {"slug": "pizzas", "label": "Pizzas Tradicionais", "active": true}, {"slug": "esfihas", "label": "Esfihas", "active": true}, {"slug": "bebidas", "label": "Bebidas", "active": true}], "products": [{"id": "mussarela", "cat": "pizzas", "name": "Mussarela", "price": 22.5, "promo_price": null, "price_label": "meia pizza", "desc": "Mussarela derretida e orégano, a clássica que nunca erra.", "img": "", "active": true, "featured": true, "attrs": {"is_half": true, "tag": ""}}, {"id": "calabresa", "cat": "pizzas", "name": "Calabresa Acebolada", "price": 24.0, "promo_price": null, "price_label": "meia pizza", "desc": "Calabresa fatiada, cebola e aquele cheiro que chama a rua toda.", "img": "", "active": true, "featured": true, "attrs": {"is_half": true, "tag": ""}}, {"id": "portuguesa", "cat": "pizzas", "name": "Portuguesa", "price": 24.0, "promo_price": null, "price_label": "meia pizza", "desc": "Presunto, ovo, cebola, ervilha, azeitona e mussarela.", "img": "", "active": true, "featured": false, "attrs": {"is_half": true, "tag": ""}}, {"id": "frango-milho", "cat": "pizzas", "name": "Frango com Milho", "price": 27.5, "promo_price": null, "price_label": "meia pizza", "desc": "Frango desfiado, milho docinho e mussarela gratinada.", "img": "", "active": true, "featured": false, "attrs": {"is_half": true, "tag": ""}}, {"id": "frango-catupiry", "cat": "pizzas", "name": "Frango Catupiry", "price": 29.95, "promo_price": null, "price_label": "meia pizza", "desc": "Frango desfiado com gotas generosas de Catupiry Original.", "img": "", "active": true, "featured": false, "attrs": {"is_half": true, "tag": ""}}, {"id": "tres-queijos", "cat": "pizzas", "name": "Três Queijos", "price": 30.0, "promo_price": null, "price_label": "meia pizza", "desc": "Mussarela, parmesão e Catupiry em camadas cremosas.", "img": "", "active": true, "featured": false, "attrs": {"is_half": true, "tag": ""}}, {"id": "atum", "cat": "pizzas", "name": "Atum Catupiry", "price": 30.0, "promo_price": null, "price_label": "meia pizza", "desc": "Atum, cebola roxa, azeitona e Catupiry.", "img": "", "active": true, "featured": false, "attrs": {"is_half": true, "tag": ""}}, {"id": "chocolate", "cat": "pizzas", "name": "Chocolate", "price": 24.95, "promo_price": null, "price_label": "meia pizza", "desc": "A metade doce pra fechar a noite: chocolate e granulado.", "img": "", "active": true, "featured": false, "attrs": {"is_half": true, "tag": ""}}, {"id": "queridinha", "cat": "combos", "name": "QUERIDINHA", "price": 44.99, "promo_price": null, "price_label": "", "desc": "1 grande meia calabresa + meia mussarela + refri 1L grátis.", "img": "", "active": true, "featured": true, "attrs": {"is_half": false, "tag": "A FAVORITA"}}, {"id": "hexa", "cat": "combos", "name": "COMBO DO HEXA", "price": 49.9, "promo_price": null, "price_label": "", "desc": "Meia calabresa + meia chocolate + refri 1L grátis. Janta e sobremesa numa caixa só.", "img": "", "active": true, "featured": true, "attrs": {"is_half": false, "tag": "SALGADA + DOCE"}}, {"id": "major", "cat": "combos", "name": "COMBO MAJOR", "price": 59.9, "promo_price": null, "price_label": "", "desc": "1 grande meia calabresa + meia frango Catupiry + refri 1L grátis.", "img": "", "active": true, "featured": false, "attrs": {"is_half": false, "tag": "REFRI 1L GRÁTIS"}}, {"id": "duas-grandes", "cat": "combos", "name": "COMBO 2 PIZZA GRANDE", "price": 89.99, "promo_price": null, "price_label": "", "desc": "1 toda calabresa + 1 toda mussarela + Refrigerante 1L. Resolve a fome da casa toda.", "img": "", "active": true, "featured": false, "attrs": {"is_half": false, "tag": "PRA GALERA"}}, {"id": "familia", "cat": "combos", "name": "COMBO FAMÍLIA", "price": 89.99, "promo_price": null, "price_label": "", "desc": "O combo pra reunir todo mundo em volta da mesa, com refri gelado.", "img": "", "active": true, "featured": false, "attrs": {"is_half": false, "tag": "FAMÍLIA"}}, {"id": "esf-calabresa", "cat": "esfihas", "name": "Esfiha de Calabresa", "price": 4.9, "promo_price": null, "price_label": "", "desc": "A porta de entrada: calabresa temperada na massa macia.", "img": "", "active": true, "featured": false, "attrs": {"is_half": false, "tag": ""}}, {"id": "esf-mista", "cat": "esfihas", "name": "Esfiha Mista", "price": 5.9, "promo_price": null, "price_label": "", "desc": "Presunto e queijo derretendo juntos.", "img": "", "active": true, "featured": false, "attrs": {"is_half": false, "tag": ""}}, {"id": "esf-mussarela", "cat": "esfihas", "name": "Esfiha de Mussarela", "price": 7.9, "promo_price": null, "price_label": "", "desc": "Queijo puxando a cada mordida.", "img": "", "active": true, "featured": false, "attrs": {"is_half": false, "tag": ""}}, {"id": "esf-dois-queijos", "cat": "esfihas", "name": "Esfiha Dois Queijos", "price": 8.9, "promo_price": null, "price_label": "", "desc": "Mussarela com toque cremoso extra.", "img": "", "active": true, "featured": false, "attrs": {"is_half": false, "tag": ""}}, {"id": "esf-calabresa-queijo", "cat": "esfihas", "name": "Esfiha Calabresa com Queijo", "price": 8.9, "promo_price": null, "price_label": "", "desc": "Calabresa coberta de queijo gratinado.", "img": "", "active": true, "featured": false, "attrs": {"is_half": false, "tag": ""}}, {"id": "esf-frango-queijo", "cat": "esfihas", "name": "Esfiha Frango com Queijo", "price": 9.9, "promo_price": null, "price_label": "", "desc": "Frango desfiado e queijo em equilíbrio.", "img": "", "active": true, "featured": false, "attrs": {"is_half": false, "tag": ""}}, {"id": "esf-frango-catupiry", "cat": "esfihas", "name": "Esfiha Frango Catupiry", "price": 9.9, "promo_price": null, "price_label": "", "desc": "A cremosa da casa, com Catupiry Original.", "img": "", "active": true, "featured": false, "attrs": {"is_half": false, "tag": ""}}, {"id": "esf-calabresa-catupiry", "cat": "esfihas", "name": "Esfiha Calabresa Catupiry", "price": 9.9, "promo_price": null, "price_label": "", "desc": "Calabresa com gotas de Catupiry por cima.", "img": "", "active": true, "featured": false, "attrs": {"is_half": false, "tag": ""}}, {"id": "esf-chocolate", "cat": "esfihas", "name": "Esfiha de Chocolate", "price": 5.9, "promo_price": null, "price_label": "", "desc": "A doce pra fechar: chocolate derretido na massa quentinha.", "img": "", "active": true, "featured": false, "attrs": {"is_half": false, "tag": "DOCE"}}, {"id": "refri-1l", "cat": "bebidas", "name": "Refrigerante 1L", "price": 8.0, "promo_price": null, "price_label": "", "desc": "Gelada, pra acompanhar a grande.", "img": "", "active": true, "featured": false, "attrs": {"is_half": false, "tag": ""}}, {"id": "refri-zero", "cat": "bebidas", "name": "Refrigerante zero 1L", "price": 8.0, "promo_price": null, "price_label": "", "desc": "Sem açúcar, mesmo gelo.", "img": "", "active": true, "featured": false, "attrs": {"is_half": false, "tag": ""}}, {"id": "refri-lata", "cat": "bebidas", "name": "Refrigerante lata", "price": 5.0, "promo_price": null, "price_label": "", "desc": "Lata gelada, do tamanho da esfiha.", "img": "", "active": true, "featured": false, "attrs": {"is_half": false, "tag": ""}}, {"id": "agua", "cat": "bebidas", "name": "Água mineral", "price": 3.0, "promo_price": null, "price_label": "", "desc": "Pra equilibrar a noite.", "img": "", "active": true, "featured": false, "attrs": {"is_half": false, "tag": ""}}]}, {"slug": "amorinsushi", "name": "Amor in Sushi", "tagline": "Cardápio e Monte Seu Combo peça por peça", "whatsapp": "5571982188718", "address": "", "city": "Salvador - BA", "store_type": "sushi", "theme": {"bg": "#0A0A0A", "panel": "#161311", "accent": "#DD5324", "accent2": "#F26A35", "text": "#FFF7F0"}, "settings": {"min_qty": 5, "extra_label": "Peças por porção no combo", "attr_hint": "Unidade (ex: porção · 5 peças)"}, "categories": [{"slug": "combo", "label": "Monte Seu Combo", "active": true}, {"slug": "entradas", "label": "Entradas", "active": true}, {"slug": "rolinhos", "label": "Rolinhos", "active": true}, {"slug": "temaki", "label": "Temakis", "active": true}, {"slug": "poke", "label": "Pokes", "active": true}, {"slug": "yakisoba", "label": "Yakisoba", "active": true}, {"slug": "burger", "label": "Sushi Burger", "active": true}, {"slug": "bebidas", "label": "Bebidas", "active": true}, {"slug": "adicionais", "label": "Adicionais", "active": true}], "products": [{"id": "hossomaki-atum", "cat": "combo", "name": "Hossomaki de Atum", "price": 5.0, "promo_price": null, "price_label": "porção · 5 peças", "desc": "O clássico de atum com nori", "img": "", "active": true, "featured": true, "attrs": {"pieces": 5, "unit": "porção · 5 peças"}}, {"id": "hossomaki-kani", "cat": "combo", "name": "Hossomaki de Kani", "price": 7.5, "promo_price": null, "price_label": "porção · 5 peças", "desc": "Kani desfiado, leve e fresquinho", "img": "", "active": true, "featured": true, "attrs": {"pieces": 5, "unit": "porção · 5 peças"}}, {"id": "uramaki-salmao", "cat": "combo", "name": "Uramaki Salmão", "price": 14.9, "promo_price": null, "price_label": "porção · 5 peças", "desc": "Salmão, cream cheese e cebolinha", "img": "", "active": true, "featured": true, "attrs": {"pieces": 5, "unit": "porção · 5 peças"}}, {"id": "hot-philadelphia", "cat": "combo", "name": "Hot Philadelphia Salmão", "price": 12.5, "promo_price": null, "price_label": "porção · 5 peças", "desc": "Empanado crocante, salmão e cream", "img": "", "active": true, "featured": true, "attrs": {"pieces": 5, "unit": "porção · 5 peças"}}, {"id": "joe-salmao", "cat": "combo", "name": "Joe Salmão", "price": 16.9, "promo_price": null, "price_label": "porção · 5 peças", "desc": "Salmão por fora, cream por dentro", "img": "", "active": true, "featured": false, "attrs": {"pieces": 5, "unit": "porção · 5 peças"}}, {"id": "joe-picles", "cat": "combo", "name": "Joe Picles de Cebola", "price": 17.9, "promo_price": null, "price_label": "porção · 5 peças", "desc": "O queridinho da vez, com cebola roxa", "img": "", "active": true, "featured": false, "attrs": {"pieces": 5, "unit": "porção · 5 peças"}}, {"id": "niguiri-salmao", "cat": "combo", "name": "Niguiri Salmão", "price": 14.9, "promo_price": null, "price_label": "porção · 5 peças", "desc": "Bolinho de arroz com lâmina fresca", "img": "", "active": true, "featured": false, "attrs": {"pieces": 5, "unit": "porção · 5 peças"}}, {"id": "niguiri-atum", "cat": "combo", "name": "Niguiri Atum", "price": 13.9, "promo_price": null, "price_label": "porção · 5 peças", "desc": "Lâmina de atum sobre arroz temperado", "img": "", "active": true, "featured": false, "attrs": {"pieces": 5, "unit": "porção · 5 peças"}}, {"id": "uramaki-camarao", "cat": "combo", "name": "Uramaki Camarão", "price": 17.9, "promo_price": null, "price_label": "porção · 5 peças", "desc": "Camarão, cream cheese e gergelim", "img": "", "active": true, "featured": false, "attrs": {"pieces": 5, "unit": "porção · 5 peças"}}, {"id": "uramaki-maracuja", "cat": "combo", "name": "Uramaki Maracujá", "price": 15.9, "promo_price": null, "price_label": "porção · 5 peças", "desc": "Calda de maracujá com sementes", "img": "", "active": true, "featured": false, "attrs": {"pieces": 5, "unit": "porção · 5 peças"}}, {"id": "uramaki-skin", "cat": "combo", "name": "Uramaki Skin", "price": 13.9, "promo_price": null, "price_label": "porção · 5 peças", "desc": "Pele de salmão crocante e tarê", "img": "", "active": true, "featured": false, "attrs": {"pieces": 5, "unit": "porção · 5 peças"}}, {"id": "hot-camarao", "cat": "combo", "name": "Hot Camarão", "price": 16.9, "promo_price": null, "price_label": "porção · 5 peças", "desc": "Crocante, com camarão e molho especial", "img": "", "active": true, "featured": false, "attrs": {"pieces": 5, "unit": "porção · 5 peças"}}, {"id": "sashimi-salmao", "cat": "combo", "name": "Sashimi Salmão", "price": 19.9, "promo_price": null, "price_label": "porção · 5 peças", "desc": "Lâminas frescas, corte generoso", "img": "", "active": true, "featured": false, "attrs": {"pieces": 5, "unit": "porção · 5 peças"}}, {"id": "harumaki", "cat": "entradas", "name": "Harumaki Tradicional", "price": 12.9, "promo_price": null, "price_label": "3 unidades", "desc": "Rolinho crocante de legumes · 3 un", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "3 unidades"}}, {"id": "guioza", "cat": "entradas", "name": "Guioza", "price": 14.9, "promo_price": null, "price_label": "5 unidades", "desc": "Pastelzinho japonês dourado na chapa · 5 un", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "5 unidades"}}, {"id": "bolinho-salmao", "cat": "entradas", "name": "Bolinho de Salmão", "price": 13.9, "promo_price": null, "price_label": "4 unidades", "desc": "Crocante por fora, salmão por dentro · 4 un", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "4 unidades"}}, {"id": "sunomono", "cat": "entradas", "name": "Sunomono", "price": 9.9, "promo_price": null, "price_label": "porção", "desc": "Pepino agridoce com gergelim", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "porção"}}, {"id": "rolinho-primavera", "cat": "rolinhos", "name": "Rolinho Primavera", "price": 10.9, "promo_price": null, "price_label": "3 unidades", "desc": "Legumes fresquinhos, massa fininha · 3 un", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "3 unidades"}}, {"id": "rolinho-queijo", "cat": "rolinhos", "name": "Rolinho de Queijo", "price": 12.9, "promo_price": null, "price_label": "3 unidades", "desc": "Queijo derretendo a cada mordida · 3 un", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "3 unidades"}}, {"id": "rolinho-harumaki", "cat": "rolinhos", "name": "Harumaki da Casa", "price": 12.9, "promo_price": null, "price_label": "3 unidades", "desc": "O crocante que todo mundo pede · 3 un", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "3 unidades"}}, {"id": "rolinho-salmao", "cat": "rolinhos", "name": "Rolinho Crocante de Salmão", "price": 14.9, "promo_price": null, "price_label": "4 unidades", "desc": "Bolinho de salmão empanado · 4 un", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "4 unidades"}}, {"id": "burger-salmao", "cat": "burger", "name": "Sushi Burguer Salmão", "price": 24.9, "promo_price": null, "price_label": "unidade", "desc": "Arroz crocante, salmão e cream cheese", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "unidade"}}, {"id": "burger-camarao", "cat": "burger", "name": "Sushi Burguer Camarão", "price": 27.9, "promo_price": null, "price_label": "unidade", "desc": "Camarão empanado e molho especial", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "unidade"}}, {"id": "burger-mini", "cat": "burger", "name": "Mini Sushi Burguer", "price": 29.9, "promo_price": null, "price_label": "2 unidades", "desc": "Versão mini pra provar os dois · 2 un", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "2 unidades"}}, {"id": "burger-casa", "cat": "burger", "name": "Sushi Burguer da Casa", "price": 28.9, "promo_price": null, "price_label": "unidade", "desc": "Camarão crocante, alface e molho especial", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "unidade"}}, {"id": "poke-salmao", "cat": "poke", "name": "Poke Salmão", "price": 29.9, "promo_price": null, "price_label": "bowl", "desc": "Salmão em cubos, manga, pepino e gergelim", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "bowl"}}, {"id": "poke-camarao", "cat": "poke", "name": "Poke Camarão", "price": 32.9, "promo_price": null, "price_label": "bowl", "desc": "Camarões, arroz temperado e legumes", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "bowl"}}, {"id": "poke-mix", "cat": "poke", "name": "Poke Mix da Casa", "price": 34.9, "promo_price": null, "price_label": "bowl", "desc": "Um pouco de tudo que a casa faz de melhor", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "bowl"}}, {"id": "poke-veggie", "cat": "poke", "name": "Poke Veggie", "price": 24.9, "promo_price": null, "price_label": "bowl", "desc": "Pepino, manga e sunomono da casa", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "bowl"}}, {"id": "temaki-salmao", "cat": "temaki", "name": "Temaki Salmão", "price": 17.0, "promo_price": null, "price_label": "unidade", "desc": "Salmão fresco, cream cheese e cebolinha", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "unidade"}}, {"id": "temaki-hot", "cat": "temaki", "name": "Temaki Hot", "price": 19.9, "promo_price": null, "price_label": "unidade", "desc": "Empanado crocante, queijo derretendo", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "unidade"}}, {"id": "temaki-camarao", "cat": "temaki", "name": "Temaki Camarão", "price": 21.9, "promo_price": null, "price_label": "unidade", "desc": "Camarões caprichados e cream cheese", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "unidade"}}, {"id": "temaki-turbo", "cat": "temaki", "name": "Temaki Turbo", "price": 24.9, "promo_price": null, "price_label": "unidade", "desc": "O grandão da casa, recheio sem miséria", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "unidade"}}, {"id": "yakisoba-frango", "cat": "yakisoba", "name": "Yakisoba de Frango", "price": 15.0, "promo_price": null, "price_label": "porção", "desc": "Frango, legumes e molho da casa", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "porção"}}, {"id": "yakisoba-camarao", "cat": "yakisoba", "name": "Yakisoba de Camarão", "price": 22.9, "promo_price": null, "price_label": "porção", "desc": "Camarões generosos no macarrão", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "porção"}}, {"id": "yakisoba-carne", "cat": "yakisoba", "name": "Yakisoba de Carne", "price": 18.9, "promo_price": null, "price_label": "porção", "desc": "Carne macia, legumes e molho encorpado", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "porção"}}, {"id": "yakisoba-legumes", "cat": "yakisoba", "name": "Yakisoba de Legumes", "price": 15.0, "promo_price": null, "price_label": "porção", "desc": "Só legumes fresquinhos no molho", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "porção"}}, {"id": "add-cream", "cat": "adicionais", "name": "Cream Cheese Extra", "price": 4.0, "promo_price": null, "price_label": "porção", "desc": "Porção extra pra caprichar", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "porção"}}, {"id": "add-tare", "cat": "adicionais", "name": "Molho Tarê", "price": 3.0, "promo_price": null, "price_label": "potinho", "desc": "O docinho que combina com tudo", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "potinho"}}, {"id": "add-shoyu", "cat": "adicionais", "name": "Shoyu Extra", "price": 1.5, "promo_price": null, "price_label": "sachê", "desc": "Sachê extra de shoyu", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "sachê"}}, {"id": "add-gengibre", "cat": "adicionais", "name": "Gengibre em Conserva", "price": 3.0, "promo_price": null, "price_label": "porção", "desc": "Pra limpar o paladar entre as peças", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "porção"}}, {"id": "add-wasabi", "cat": "adicionais", "name": "Wasabi", "price": 3.0, "promo_price": null, "price_label": "porção", "desc": "Pra quem gosta de emoção", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "porção"}}, {"id": "add-hashis", "cat": "adicionais", "name": "Hashis Extras", "price": 1.0, "promo_price": null, "price_label": "par", "desc": "Par de hashis descartáveis", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "par"}}, {"id": "refri-lata", "cat": "bebidas", "name": "Refrigerante Lata", "price": 6.0, "promo_price": null, "price_label": "lata 350ml", "desc": "350ml, bem gelado", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "lata 350ml"}}, {"id": "suco-laranja", "cat": "bebidas", "name": "Suco de Laranja", "price": 9.0, "promo_price": null, "price_label": "400ml", "desc": "Natural, feito na hora · 400ml", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "400ml"}}, {"id": "cha-gelado", "cat": "bebidas", "name": "Chá Gelado", "price": 8.0, "promo_price": null, "price_label": "400ml", "desc": "Com limão e muito gelo · 400ml", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "400ml"}}, {"id": "agua", "cat": "bebidas", "name": "Água Mineral", "price": 4.0, "promo_price": null, "price_label": "500ml", "desc": "500ml, com ou sem gás", "img": "", "active": true, "featured": false, "attrs": {"pieces": null, "unit": "500ml"}}]}];
+    const STORAGE_KEY = "axishub_stores_v1";
+    const SB_KEY = "axishub_sb_v1";
+
+    let stores = loadJSON(STORAGE_KEY, INITIAL_STORES);
+    let sbCfg = loadJSON(SB_KEY, { url: DEFAULT_SB_URL, key: "" });
+    let sbClient = null;
+    let liveMode = false;
+    let currentUser = null;
+    let isMaster = false;
+    let currentSlug = "calangos";
+    let activeTab = "hub";
+    let previewCat = "all";
+    let pendingFile = null;
+    let modalImageData = "";
+
+    function loadJSON(k, fb) {
+      try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : JSON.parse(JSON.stringify(fb)); }
+      catch (e) { return JSON.parse(JSON.stringify(fb)); }
+    }
+    function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    function getStore() { return stores.find(s => s.slug === currentSlug) || stores[0]; }
+    function money(v) { return (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
+    function slugify(str) { return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || `item-${Date.now()}`; }
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+    function openModal(id) { const el = document.getElementById(id); el.classList.remove("hidden"); el.classList.add("flex"); lucide.createIcons(); }
+    function closeModal(id) { const el = document.getElementById(id); el.classList.add("hidden"); el.classList.remove("flex"); }
+
+    function setSbMessage(text, ok) {
+      const el = document.getElementById("sbStatusMsg");
+      el.textContent = text;
+      el.classList.remove("hidden", "bg-emerald-50", "text-emerald-700", "border-emerald-200", "bg-red-50", "text-red-700", "border-red-200");
+      if (ok) el.classList.add("bg-emerald-50", "text-emerald-700", "border-emerald-200");
+      else el.classList.add("bg-red-50", "text-red-700", "border-red-200");
+    }
+
+    async function initSupabaseClient(url, key) {
+      if (!url || !key || !window.supabase) return false;
+      sbClient = window.supabase.createClient(url, key);
+      sbCfg = { url, key };
+      saveJSON(SB_KEY, sbCfg);
+      const { data: { session } } = await sbClient.auth.getSession();
+      currentUser = session ? session.user : null;
+      if (currentUser) {
+        const { data: ma } = await sbClient.from("master_admins").select("label").eq("user_id", currentUser.id).maybeSingle();
+        isMaster = Boolean(ma);
+      } else { isMaster = false; }
+      return true;
+    }
+
+    async function pullFromSupabase() {
+      if (!sbClient) return;
+      const [{ data: dbStores, error: sErr }, { data: dbCats, error: cErr }, { data: dbProds, error: pErr }] = await Promise.all([
+        sbClient.from("stores").select("*").order("name"),
+        sbClient.from("categories").select("*").order("sort_order"),
+        sbClient.from("products").select("*").order("sort_order")
+      ]);
+      if (sErr || cErr || pErr) throw (sErr || cErr || pErr);
+      const catById = Object.fromEntries((dbCats || []).map(c => [c.id, c]));
+      stores = (dbStores || []).map(st => ({
+        db_id: st.id,
+        slug: st.slug,
+        name: st.name,
+        tagline: st.tagline || "",
+        whatsapp: st.whatsapp || "",
+        address: st.address || "",
+        city: st.city || "",
+        store_type: st.store_type || "catalog",
+        theme: st.theme_json || { accent: "#8B5CF6" },
+        settings: st.settings_json || {},
+        categories: (dbCats || []).filter(c => c.store_id === st.id).map(c => ({ db_id: c.id, slug: c.slug, label: c.label, active: c.active })),
+        products: (dbProds || []).filter(p => p.store_id === st.id).map(p => ({
+          db_id: p.id,
+          id: p.external_id,
+          cat: catById[p.category_id]?.slug || "outros",
+          name: p.name,
+          price: Number(p.price) || 0,
+          desc: p.description || "",
+          img: p.image_url || "",
+          active: p.active,
+          featured: p.featured
+        }))
+      }));
+      liveMode = true;
+      if (!stores.some(s => s.slug === currentSlug) && stores.length) currentSlug = stores[0].slug;
+      renderAll();
+    }
+
+    function updateStatusChrome() {
+      const pill = document.getElementById("connPill");
+      const syncBtn = document.getElementById("btnSyncNow");
+      const hubMode = document.getElementById("hubKpiMode");
+      const sideRole = document.getElementById("sideRoleText");
+      if (liveMode && currentUser) {
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> ${isMaster ? "Live · MasterADM" : "Live"}`;
+        pill.className = "ml-1 inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap";
+        hubMode.textContent = "Online (Live)";
+        sideRole.textContent = currentUser.email;
+        syncBtn.classList.remove("hidden"); syncBtn.classList.add("inline-flex");
+      } else if (liveMode) {
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span> Leitura Online`;
+        pill.className = "ml-1 inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 whitespace-nowrap";
+        hubMode.textContent = "Leitura Online";
+        syncBtn.classList.remove("hidden"); syncBtn.classList.add("inline-flex");
+      } else {
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Prévia Local`;
+        pill.className = "ml-1 inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/80 whitespace-nowrap";
+        hubMode.textContent = "Prévia Local";
+        sideRole.textContent = "MasterADM · Prévia Local";
+        syncBtn.classList.add("hidden"); syncBtn.classList.remove("inline-flex");
+      }
+
+      const labels = { hub: "Visão Geral", products: `${getStore().name} · Catálogo`, categories: `${getStore().name} · Categorias`, storefront: `${getStore().name} · Vitrine`, settings: `${getStore().name} · Config` };
+      document.getElementById("crumbCurrent").textContent = labels[activeTab] || "Visão Geral";
+      document.getElementById("navProdBadge").textContent = getStore().products.length;
+    }
+
+    function renderSwitcherAndSidebar() {
+      const sw = document.getElementById("storeSwitcher");
+      sw.innerHTML = stores.map(s => `<option value="${s.slug}">${s.name}</option>`).join("");
+      sw.value = currentSlug;
+
+      const side = document.getElementById("sidebarStores");
+      side.innerHTML = stores.map(s => `
+        <button data-side-store="${s.slug}" class="w-full rounded-xl px-3 py-1.5 text-left text-xs flex items-center gap-2 transition ${s.slug === currentSlug ? 'bg-white font-semibold text-[#181822] shadow-sm ring-1 ring-[#ECE7E2]' : 'text-[#525260] hover:bg-black/5'}">
+          <span class="w-2 h-2 rounded-full shrink-0" style="background: ${s.theme?.accent || '#8B5CF6'};"></span>
+          <span class="truncate flex-1">${s.name}</span>
+          <span class="text-[10px] tabular text-[#8A8A98]">${s.products.length}</span>
+        </button>
+      `).join("");
+      side.querySelectorAll("[data-side-store]").forEach(b => b.addEventListener("click", () => {
+        currentSlug = b.dataset.sideStore;
+        previewCat = "all";
+        if (activeTab === "hub") switchTab("products");
+        else renderAll();
+      }));
+    }
+
+    function renderHub() {
+      document.getElementById("hubKpiStores").textContent = stores.length;
+      document.getElementById("hubKpiProducts").textContent = stores.reduce((a, s) => a + s.products.length, 0);
+      document.getElementById("hubKpiCats").textContent = stores.reduce((a, s) => a + s.categories.length, 0);
+
+      const grid = document.getElementById("hubStoresGrid");
+      grid.innerHTML = stores.map(s => {
+        const activeCount = s.products.filter(p => p.active).length;
+        const accent = s.theme?.accent || "#8B5CF6";
+        return `
+          <article class="card card-hover rounded-2xl p-5 flex flex-col justify-between gap-5">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-10 h-10 rounded-xl flex items-center justify-center font-display font-bold text-sm text-white shrink-0" style="background: ${accent};">${s.name.split(" ").map(w => w[0]).join("").slice(0,2).toUpperCase()}</span>
+                  <div class="min-w-0">
+                    <h3 class="font-display text-sm font-bold text-[#181822] truncate">${s.name}</h3>
+                    <div class="text-[11px] font-mono-code text-[#8A8A98]">/${s.slug}</div>
+                  </div>
+                </div>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Ativa</span>
+              </div>
+              <p class="text-xs text-[#525260] mt-3 line-clamp-2">${s.tagline || s.city || "Loja modular conectada ao Axis Hub."}</p>
+              <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-[#F0ECE7] text-center">
+                <div><div class="font-display text-base font-bold tabular">${s.products.length}</div><div class="text-[10px] text-[#8A8A98]">Itens</div></div>
+                <div><div class="font-display text-base font-bold tabular text-emerald-600">${activeCount}</div><div class="text-[10px] text-[#8A8A98]">Ativos</div></div>
+                <div><div class="font-display text-base font-bold tabular">${s.categories.length}</div><div class="text-[10px] text-[#8A8A98]">Cats</div></div>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button data-enter-store="${s.slug}" class="btn-primary flex-1 rounded-xl py-2 text-xs">Gerenciar</button>
+              <button data-preview-store="${s.slug}" class="btn-ghost rounded-xl px-3.5 py-2 text-xs">Vitrine</button>
+            </div>
+          </article>
+        `;
+      }).join("") + `
+        <button id="btnCardNewStore" class="rounded-2xl p-5 border-2 border-dashed border-[#DFD8D1] hover:border-[#E64998] hover:bg-white/70 transition flex flex-col items-center justify-center text-center gap-2 min-h-[210px] group">
+          <span class="w-11 h-11 rounded-2xl flex items-center justify-center transition group-hover:scale-105" style="background: var(--grad-soft);">
+            <i data-lucide="plus" class="w-5 h-5 text-[#E64998]"></i>
+          </span>
+          <div class="font-display text-sm font-bold text-[#181822]">Adicionar nova loja</div>
+          <div class="text-xs text-[#8A8A98] max-w-[200px]">Crie um novo tenant modular instantaneamente</div>
+        </button>
+      `;
+
+      grid.querySelectorAll("[data-enter-store]").forEach(b => b.addEventListener("click", () => { currentSlug = b.dataset.enterStore; switchTab("products"); }));
+      grid.querySelectorAll("[data-preview-store]").forEach(b => b.addEventListener("click", () => { currentSlug = b.dataset.previewStore; switchTab("storefront"); }));
+      document.getElementById("btnCardNewStore")?.addEventListener("click", () => openModal("newStoreModal"));
+    }
+
+    function catLabel(slug) { return (getStore().categories.find(x => x.slug === slug) || {}).label || slug; }
+
+    function fillCatFilters() {
+      const s = getStore();
+      const filter = document.getElementById("catFilter");
+      const cur = filter.value || "all";
+      filter.innerHTML = `<option value="all">Todas categorias</option>` + s.categories.map(c => `<option value="${c.slug}">${c.label}</option>`).join("");
+      filter.value = [...filter.options].some(o => o.value === cur) ? cur : "all";
+      document.getElementById("pCat").innerHTML = s.categories.map(c => `<option value="${c.slug}">${c.label}</option>`).join("");
+    }
+
+    function renderProducts() {
+      const s = getStore();
+      document.getElementById("prodStoreHeading").textContent = s.name;
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const cf = document.getElementById("catFilter").value || "all";
+      const sf = document.getElementById("statusFilter").value || "all";
+      const list = s.products.filter(p => {
+        if (cf !== "all" && p.cat !== cf) return false;
+        if (sf === "active" && !p.active) return false;
+        if (sf === "paused" && p.active) return false;
+        if (sf === "featured" && !p.featured) return false;
+        if (q && !`${p.name} ${p.desc} ${p.id}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const grid = document.getElementById("productsGrid");
+      if (!list.length) {
+        grid.innerHTML = `<div class="card rounded-2xl p-10 text-center text-sm text-[#8A8A98] md:col-span-2 xl:col-span-3">Nenhum produto encontrado.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(p => `
+        <article class="card card-hover rounded-2xl p-4 flex flex-col gap-3 ${p.active ? '' : 'opacity-60'}">
+          <div class="flex items-start gap-3">
+            ${p.img
+              ? `<img src="${p.img}" alt="${p.name}" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-[#ECE7E2]" />`
+              : `<div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 font-display font-bold text-xs" style="background: var(--grad-soft); color: #C23B7D;">${(p.name||"?").slice(0,2).toUpperCase()}</div>`}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F5F2EE] text-[#525260]">${catLabel(p.cat)}</span>
+                ${p.featured ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-orange-50 text-[#FF5D47]">Destaque</span>` : ""}
+                ${!p.active ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-600">Pausado</span>` : ""}
+              </div>
+              <h3 class="font-display font-semibold text-sm mt-1 truncate">${p.name}</h3>
+              <div class="text-sm font-bold tabular text-[#181822] mt-0.5">${money(p.price)}</div>
+            </div>
+          </div>
+          ${p.desc ? `<p class="text-xs text-[#525260] line-clamp-2">${p.desc}</p>` : ""}
+          <div class="flex items-center justify-between pt-2.5 mt-auto border-t border-[#F0ECE7]">
+            <button data-toggle="${p.id}" class="btn-ghost rounded-lg px-2.5 py-1 text-xs">${p.active ? "Pausar" : "Ativar"}</button>
+            <div class="flex gap-1.5">
+              <button data-edit="${p.id}" class="btn-ghost p-1.5 rounded-lg"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+              <button data-del="${p.id}" class="btn-ghost p-1.5 rounded-lg text-red-500 hover:bg-red-50"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+      lucide.createIcons();
+
+      grid.querySelectorAll("[data-toggle]").forEach(btn => btn.addEventListener("click", async () => {
+        const p = getStore().products.find(x => x.id === btn.dataset.toggle);
+        if (!p) return;
+        p.active = !p.active;
+        if (liveMode && currentUser && p.db_id) {
+          const { error } = await sbClient.from("products").update({ active: p.active }).eq("id", p.db_id);
+          if (error) { p.active = !p.active; return showToast("Erro: " + error.message); }
+        } else { saveJSON(STORAGE_KEY, stores); }
+        renderAll();
+        showToast(p.active ? `"${p.name}" ativado` : `"${p.name}" pausado`);
+      }));
+      grid.querySelectorAll("[data-edit]").forEach(btn => btn.addEventListener("click", () => openProductModal(btn.dataset.edit)));
+      grid.querySelectorAll("[data-del]").forEach(btn => btn.addEventListener("click", async () => {
+        const s = getStore();
+        const p = s.products.find(x => x.id === btn.dataset.del);
+        if (!p) return;
+        if (liveMode && currentUser && p.db_id) {
+          const { error } = await sbClient.from("products").delete().eq("id", p.db_id);
+          if (error) return showToast("Erro: " + error.message);
+        }
+        s.products = s.products.filter(x => x.id !== p.id);
+        if (!liveMode) saveJSON(STORAGE_KEY, stores);
+        renderAll();
+        showToast(`"${p.name}" removido`);
+      }));
+    }
+
+    function renderCategories() {
+      const s = getStore();
+      document.getElementById("categoriesList").innerHTML = s.categories.map(c => `
+        <div class="card rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <div class="font-display font-semibold text-sm">${c.label}</div>
+            <div class="text-xs font-mono-code text-[#8A8A98] mt-0.5">/${c.slug} · ${s.products.filter(p => p.cat === c.slug).length} itens</div>
+          </div>
+          <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Visível</span>
+        </div>
+      `).join("");
+    }
+
+    function renderStorefrontPreview() {
+      const s = getStore();
+      document.getElementById("previewStoreName").textContent = s.name;
+      document.getElementById("previewStoreTag").textContent = s.tagline || s.city;
+      document.getElementById("previewWaBadge").textContent = s.whatsapp ? `Zap · ${s.whatsapp.slice(-4)}` : "WhatsApp";
+      const catsBar = document.getElementById("previewCatsBar");
+      catsBar.innerHTML = `<button data-pcat="all" class="px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap ${previewCat==='all'?'btn-gradient':'btn-ghost'}">Todos</button>` +
+        s.categories.map(c => `<button data-pcat="${c.slug}" class="px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap ${previewCat===c.slug?'btn-gradient':'btn-ghost'}">${c.label}</button>`).join("");
+      catsBar.querySelectorAll("[data-pcat]").forEach(b => b.addEventListener("click", () => { previewCat = b.dataset.pcat; renderStorefrontPreview(); }));
+      const items = s.products.filter(p => p.active && (previewCat === "all" || p.cat === previewCat));
+      document.getElementById("previewItems").innerHTML = items.map(p => `
+        <div class="bg-white border border-[#ECE7E2] rounded-2xl p-3 flex items-center gap-3">
+          ${p.img ? `<img src="${p.img}" class="w-11 h-11 rounded-xl object-cover shrink-0" />` : `<div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-xs font-bold" style="background: var(--grad-soft); color: #C23B7D;">${(p.name||"?").slice(0,2).toUpperCase()}</div>`}
+          <div class="min-w-0 flex-1">
+            <div class="font-semibold text-xs truncate">${p.name}</div>
+            <div class="text-[11px] text-[#8A8A98] truncate">${p.desc || catLabel(p.cat)}</div>
+          </div>
+          <div class="text-xs font-bold tabular shrink-0">${money(p.price)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderSettings() {
+      const s = getStore();
+      document.getElementById("setName").value = s.name || "";
+      document.getElementById("setWhatsapp").value = s.whatsapp || "";
+      document.getElementById("setTagline").value = s.tagline || "";
+      document.getElementById("setAddress").value = s.address || "";
+      document.getElementById("setCity").value = s.city || "";
+      document.getElementById("setAccent").value = s.theme?.accent || "#8B5CF6";
+      document.getElementById("setAccentHex").value = s.theme?.accent || "#8B5CF6";
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== `tab-${tab}`));
+      renderAll();
+    }
+
+    function renderAll() {
+      updateStatusChrome();
+      renderSwitcherAndSidebar();
+      renderHub();
+      fillCatFilters();
+      renderProducts();
+      renderCategories();
+      renderStorefrontPreview();
+      renderSettings();
+      lucide.createIcons();
+    }
+
+    function openProductModal(editId) {
+      const s = getStore();
+      fillCatFilters();
+      pendingFile = null; modalImageData = "";
+      if (editId) {
+        const p = s.products.find(x => x.id === editId);
+        if (!p) return;
+        document.getElementById("productModalTitle").textContent = "Editar Produto";
+        document.getElementById("pOriginalId").value = p.id;
+        document.getElementById("pName").value = p.name;
+        document.getElementById("pCat").value = p.cat;
+        document.getElementById("pPrice").value = p.price;
+        document.getElementById("pDesc").value = p.desc || "";
+        document.getElementById("pImgUrl").value = p.img || "";
+        document.getElementById("pActive").checked = p.active;
+        document.getElementById("pFeatured").checked = p.featured;
+      } else {
+        document.getElementById("productModalTitle").textContent = "Novo Produto";
+        document.getElementById("productForm").reset();
+        document.getElementById("pOriginalId").value = "";
+        document.getElementById("pActive").checked = true;
+      }
+      openModal("productModal");
+    }
+
+    // Bindings
+    document.querySelectorAll(".nav-item").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.getElementById("btnLogoHome").addEventListener("click", () => switchTab("hub"));
+    document.getElementById("storeSwitcher").addEventListener("change", e => { currentSlug = e.target.value; previewCat = "all"; renderAll(); });
+    ["searchInput", "catFilter", "statusFilter"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderProducts);
+      document.getElementById(id).addEventListener("change", renderProducts);
+    });
+
+    ["btnOpenSupabase", "btnHeroConnect", "btnMobileConnect"].forEach(id => {
+      document.getElementById(id)?.addEventListener("click", () => {
+        document.getElementById("sbUrl").value = sbCfg.url || DEFAULT_SB_URL;
+        document.getElementById("sbKey").value = sbCfg.key || "";
+        document.getElementById("btnSbSignOut").classList.toggle("hidden", !currentUser);
+        openModal("supabaseModal");
+      });
+    });
+    document.getElementById("btnCloseSupabase").addEventListener("click", () => closeModal("supabaseModal"));
+
+    ["btnTopNewStore", "btnSideNewStore"].forEach(id => document.getElementById(id)?.addEventListener("click", () => openModal("newStoreModal")));
+    document.getElementById("btnCloseNewStore").addEventListener("click", () => closeModal("newStoreModal"));
+    document.getElementById("btnCancelNewStore").addEventListener("click", () => closeModal("newStoreModal"));
+
+    document.getElementById("btnNewProduct").addEventListener("click", () => openProductModal(null));
+    document.getElementById("btnCloseProductModal").addEventListener("click", () => closeModal("productModal"));
+    document.getElementById("btnCancelProduct").addEventListener("click", () => closeModal("productModal"));
+
+    document.getElementById("pImgFile").addEventListener("change", e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      pendingFile = f;
+      const r = new FileReader();
+      r.onload = () => { modalImageData = r.result; };
+      r.readAsDataURL(f);
+      showToast("Foto selecionada");
+    });
+
+    document.getElementById("productForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const s = getStore();
+      const origId = document.getElementById("pOriginalId").value;
+      const name = document.getElementById("pName").value.trim();
+      const catSlug = document.getElementById("pCat").value;
+      const price = parseFloat(document.getElementById("pPrice").value) || 0;
+      const desc = document.getElementById("pDesc").value.trim();
+      let img = document.getElementById("pImgUrl").value.trim();
+      const active = document.getElementById("pActive").checked;
+      const featured = document.getElementById("pFeatured").checked;
+
+      if (liveMode && currentUser && sbClient && s.db_id) {
+        try {
+          if (pendingFile) {
+            const ext = (pendingFile.name.split(".").pop() || "webp").toLowerCase();
+            const path = `${s.slug}/${Date.now()}.${ext}`;
+            const { error: uErr } = await sbClient.storage.from("catalog-images").upload(path, pendingFile);
+            if (uErr) throw uErr;
+            img = sbClient.storage.from("catalog-images").getPublicUrl(path).data.publicUrl;
+          }
+          const catObj = s.categories.find(c => c.slug === catSlug);
+          const external_id = origId || `${slugify(name)}-${Math.random().toString(36).slice(2,5)}`;
+          const { error } = await sbClient.from("products").upsert({
+            store_id: s.db_id, category_id: catObj?.db_id || null,
+            external_id, name, description: desc, price, image_url: img, active, featured
+          }, { onConflict: "store_id,external_id" });
+          if (error) throw error;
+          await pullFromSupabase();
+          closeModal("productModal");
+          showToast(`"${name}" salvo no Supabase!`);
+        } catch (err) { showToast("Erro: " + err.message); }
+        return;
+      }
+
+      const finalImg = modalImageData || img;
+      if (origId) {
+        const idx = s.products.findIndex(p => p.id === origId);
+        if (idx >= 0) s.products[idx] = { ...s.products[idx], name, cat: catSlug, price, desc, img: finalImg, active, featured };
+      } else {
+        s.products.unshift({ id: `${slugify(name)}-${Math.random().toString(36).slice(2,5)}`, cat: catSlug, name, price, desc, img: finalImg, active, featured });
+      }
+      saveJSON(STORAGE_KEY, stores);
+      closeModal("productModal");
+      renderAll();
+      showToast(`"${name}" salvo!`);
+    });
+
+    document.getElementById("btnAddCat").addEventListener("click", async () => {
+      const inp = document.getElementById("newCatLabel");
+      const label = inp.value.trim();
+      if (!label) return;
+      const s = getStore();
+      const slug = slugify(label);
+      if (liveMode && currentUser && s.db_id) {
+        const { error } = await sbClient.from("categories").upsert({ store_id: s.db_id, slug, label, sort_order: s.categories.length + 1 }, { onConflict: "store_id,slug" });
+        if (error) return showToast("Erro: " + error.message);
+        inp.value = "";
+        await pullFromSupabase();
+        return showToast(`Categoria "${label}" salva no Supabase!`);
+      }
+      s.categories.push({ slug, label, active: true });
+      inp.value = "";
+      saveJSON(STORAGE_KEY, stores);
+      renderAll();
+      showToast(`Categoria "${label}" criada!`);
+    });
+
+    document.getElementById("setAccent").addEventListener("input", e => { document.getElementById("setAccentHex").value = e.target.value; });
+    document.getElementById("btnSaveSettings").addEventListener("click", async () => {
+      const s = getStore();
+      const patch = {
+        name: document.getElementById("setName").value.trim() || s.name,
+        whatsapp: document.getElementById("setWhatsapp").value.replace(/\D/g, ""),
+        tagline: document.getElementById("setTagline").value.trim(),
+        address: document.getElementById("setAddress").value.trim(),
+        city: document.getElementById("setCity").value.trim(),
+        theme_json: { ...s.theme, accent: document.getElementById("setAccentHex").value.trim(), accent2: document.getElementById("setAccentHex").value.trim() }
+      };
+      if (liveMode && currentUser && s.db_id) {
+        const { error } = await sbClient.from("stores").update(patch).eq("id", s.db_id);
+        if (error) return showToast("Erro: " + error.message);
+        await pullFromSupabase();
+        return showToast("Loja atualizada no Supabase!");
+      }
+      Object.assign(s, { name: patch.name, whatsapp: patch.whatsapp, tagline: patch.tagline, address: patch.address, city: patch.city, theme: patch.theme_json });
+      saveJSON(STORAGE_KEY, stores);
+      renderAll();
+      showToast("Configurações salvas!");
+    });
+
+    document.getElementById("newStoreForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const name = document.getElementById("nsName").value.trim();
+      const slug = slugify(name);
+      const store_type = document.getElementById("nsType").value;
+      const accent = document.getElementById("nsAccent").value;
+      const city = document.getElementById("nsCity").value.trim();
+      const theme_json = { bg: "#FAF8F6", panel: "#FFFFFF", accent, accent2: accent, text: "#181822" };
+      if (liveMode && currentUser) {
+        const { error } = await sbClient.from("stores").insert({ slug, name, store_type, city, theme_json });
+        if (error) return showToast("Erro: " + error.message);
+        await pullFromSupabase();
+        closeModal("newStoreModal");
+        return showToast(`Loja "${name}" criada no Supabase!`);
+      }
+      stores.push({ slug, name, tagline: "", whatsapp: "", address: "", city, store_type, theme: theme_json, settings: {}, categories: [{ slug: "geral", label: "Geral", active: true }], products: [] });
+      saveJSON(STORAGE_KEY, stores);
+      closeModal("newStoreModal");
+      renderAll();
+      showToast(`Loja "${name}" adicionada!`);
+    });
+
+    document.getElementById("btnSbReadOnly").addEventListener("click", async () => {
+      const url = document.getElementById("sbUrl").value.trim();
+      const key = document.getElementById("sbKey").value.trim();
+      if (!url || !key) return setSbMessage("Cole a Publishable / Anon Key do Supabase.", false);
+      try {
+        await initSupabaseClient(url, key);
+        await pullFromSupabase();
+        setSbMessage("Conectado em modo leitura!", true);
+        setTimeout(() => closeModal("supabaseModal"), 800);
+      } catch (err) { setSbMessage("Erro: " + err.message, false); }
+    });
+
+    document.getElementById("btnSbLogin").addEventListener("click", async () => {
+      const url = document.getElementById("sbUrl").value.trim();
+      const key = document.getElementById("sbKey").value.trim();
+      const email = document.getElementById("sbEmail").value.trim();
+      const password = document.getElementById("sbPass").value;
+      if (!url || !key) return setSbMessage("Cole a Publishable / Anon Key do Supabase.", false);
+      if (!email || !password) return setSbMessage("Informe e-mail e senha.", false);
+      try {
+        await initSupabaseClient(url, key);
+        const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        currentUser = data.user;
+        const { data: ma } = await sbClient.from("master_admins").select("label").eq("user_id", currentUser.id).maybeSingle();
+        isMaster = Boolean(ma);
+        await pullFromSupabase();
+        setSbMessage(isMaster ? "MasterADM autenticado! Modo Live ativo." : "Autenticado no Supabase.", true);
+        setTimeout(() => closeModal("supabaseModal"), 800);
+      } catch (err) { setSbMessage("Erro no login: " + err.message, false); }
+    });
+
+    document.getElementById("btnSbSignOut").addEventListener("click", async () => {
+      if (sbClient) await sbClient.auth.signOut();
+      currentUser = null; isMaster = false; liveMode = false;
+      closeModal("supabaseModal");
+      renderAll();
+      showToast("Sessão encerrada.");
+    });
+
+    document.getElementById("btnSyncNow").addEventListener("click", async () => {
+      try { await pullFromSupabase(); showToast("Sincronizado com Supabase!"); }
+      catch (err) { showToast("Erro: " + err.message); }
+    });
+
+    (async () => {
+      renderAll();
+      if (sbCfg.url && sbCfg.key) {
+        try { await initSupabaseClient(sbCfg.url, sbCfg.key); await pullFromSupabase(); } catch (e) {}
+      }
+    })();
+  </script>
+</body>
+</html>
