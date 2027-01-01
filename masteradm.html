@@ -271,9 +271,14 @@
               </h1>
               <p class="text-sm text-[#525260] mt-1">Gerencie catálogos, preços, fotos e vitrines em tempo real no Supabase.</p>
             </div>
-            <button id="btnHeroConnect" class="btn-primary rounded-full px-4 py-2 text-xs sm:text-sm inline-flex items-center gap-2 self-start sm:self-auto">
-              <i data-lucide="database" class="w-4 h-4 text-[#FF7A52]"></i> Conectar Modo Live
-            </button>
+            <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+              <button id="btnOpenInvite" class="btn-ghost rounded-full px-4 py-2 text-xs sm:text-sm inline-flex items-center gap-2">
+                <i data-lucide="user-plus" class="w-4 h-4 text-[#E64998]"></i> Convidar Lojista
+              </button>
+              <button id="btnHeroConnect" class="btn-primary rounded-full px-4 py-2 text-xs sm:text-sm inline-flex items-center gap-2">
+                <i data-lucide="database" class="w-4 h-4 text-[#FF7A52]"></i> Conectar Modo Live
+              </button>
+            </div>
           </div>
 
           <!-- BENTO METRICS -->
@@ -479,6 +484,47 @@
           <button id="btnSbReadOnly" class="btn-ghost rounded-full px-3.5 py-2 text-xs">Só Leitura</button>
           <button id="btnSbLogin" class="btn-gradient rounded-full px-4 py-2 text-xs">Entrar Live</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONVIDAR LOJISTA -->
+  <div id="inviteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#181822]/45 backdrop-blur-sm">
+    <div class="card w-full max-w-md rounded-3xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl flex items-center justify-center" style="background: var(--grad-soft);"><i data-lucide="mail-plus" class="w-4 h-4 text-[#E64998]"></i></span>
+          <h3 class="font-display text-base font-bold">Convidar Lojista</h3>
+        </div>
+        <button id="btnCloseInvite" class="p-1.5 rounded-full hover:bg-black/5 text-[#525260]"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <p class="text-xs text-[#525260]">O lojista receberá um e-mail do Axis Hub com link seguro para definir a própria senha em <span class="font-mono-code">/redefinir-senha.html</span> e acessar apenas a loja escolhida.</p>
+
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs font-medium text-[#525260] block mb-1">E-mail do lojista</label>
+          <input id="inviteEmail" type="email" placeholder="lojista@loja.com" class="input-clean w-full rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="text-xs font-medium text-[#525260] block mb-1">Loja vinculada</label>
+          <select id="inviteStore" class="input-clean w-full rounded-xl px-3 py-2 text-sm"></select>
+        </div>
+        <div>
+          <label class="text-xs font-medium text-[#525260] block mb-1">Permissão</label>
+          <select id="inviteRole" class="input-clean w-full rounded-xl px-3 py-2 text-sm">
+            <option value="owner">Owner (dono da loja)</option>
+            <option value="admin" selected>Admin (gerente)</option>
+            <option value="editor">Editor (catálogo/preços)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="inviteStatusMsg" class="text-xs hidden rounded-xl p-3 border"></div>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="btnCancelInvite" class="btn-ghost rounded-full px-3.5 py-2 text-xs">Cancelar</button>
+        <button id="btnSendInvite" class="btn-gradient rounded-full px-4 py-2 text-xs">Enviar convite por e-mail</button>
       </div>
     </div>
   </div>
@@ -1138,6 +1184,61 @@
     document.getElementById("btnSyncNow").addEventListener("click", async () => {
       try { await pullFromSupabase(); showToast("Sincronizado com Supabase!"); }
       catch (err) { showToast("Erro: " + err.message); }
+    });
+
+    function setInviteMessage(text, ok) {
+      const el = document.getElementById("inviteStatusMsg");
+      el.textContent = text;
+      el.classList.remove("hidden", "bg-emerald-50", "text-emerald-700", "border-emerald-200", "bg-red-50", "text-red-700", "border-red-200");
+      if (ok) el.classList.add("bg-emerald-50", "text-emerald-700", "border-emerald-200");
+      else el.classList.add("bg-red-50", "text-red-700", "border-red-200");
+    }
+
+    document.getElementById("btnOpenInvite").addEventListener("click", () => {
+      const sel = document.getElementById("inviteStore");
+      const liveStores = stores.filter(s => s.db_id);
+      sel.innerHTML = liveStores.length
+        ? liveStores.map(s => `<option value="${s.db_id}">${s.name}</option>`).join("")
+        : `<option value="">Conecte ao Supabase Live primeiro</option>`;
+      document.getElementById("inviteStatusMsg").classList.add("hidden");
+      openModal("inviteModal");
+    });
+    document.getElementById("btnCloseInvite").addEventListener("click", () => closeModal("inviteModal"));
+    document.getElementById("btnCancelInvite").addEventListener("click", () => closeModal("inviteModal"));
+
+    document.getElementById("btnSendInvite").addEventListener("click", async () => {
+      const email = document.getElementById("inviteEmail").value.trim().toLowerCase();
+      const storeId = document.getElementById("inviteStore").value;
+      const role = document.getElementById("inviteRole").value;
+      if (!sbClient || !currentUser) return setInviteMessage("Faça login como MasterADM no Modo Live primeiro.", false);
+      if (!email || !email.includes("@")) return setInviteMessage("Informe um e-mail válido para o lojista.", false);
+      if (!storeId) return setInviteMessage("Selecione uma loja sincronizada com o Supabase.", false);
+
+      const btn = document.getElementById("btnSendInvite");
+      btn.disabled = true;
+      btn.textContent = "Enviando...";
+      try {
+        const { data: { session } } = await sbClient.auth.getSession();
+        if (!session || !session.access_token) throw new Error("Sessão expirada. Entre novamente como MasterADM.");
+        const res = await fetch("/api/invite-merchant", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + session.access_token
+          },
+          body: JSON.stringify({ email, storeId, role })
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(payload.error || "Falha ao enviar convite.");
+        document.getElementById("inviteEmail").value = "";
+        setInviteMessage(`Convite enviado para ${email}! O lojista definirá a senha em /redefinir-senha.html.`, true);
+        showToast(`Convite enviado para ${email}!`);
+      } catch (err) {
+        setInviteMessage("Erro: " + (err.message || "tente novamente."), false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Enviar convite por e-mail";
+      }
     });
 
     (async () => {

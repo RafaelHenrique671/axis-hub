@@ -3390,7 +3390,7 @@
       err.classList.remove("on");
       try {
         var client = await getSupabaseClient();
-        var res = await client.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+        var res = await client.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + "/redefinir-senha.html" });
         if(res.error) throw res.error;
         toast("Link de redefinição enviado para " + email + ".");
       } catch(e){

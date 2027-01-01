@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>axis hub — Definir senha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --bg:#000000;
+    --surface:#1A1A1A;
+    --surface-soft:#101013;
+    --line:rgba(255,255,255,.14);
+    --line-focus:rgba(255,255,255,.45);
+    --txt:#FFFFFF;
+    --muted:#8E8E93;
+    --faint:rgba(255,255,255,.42);
+    --ok:#34D399;
+    --err:#F87171;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:var(--bg);
+    color:var(--txt);
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    min-height:100dvh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px 18px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .card{
+    width:100%;
+    max-width:410px;
+    background:var(--surface-soft);
+    border:1px solid var(--line);
+    border-radius:24px;
+    padding:32px 24px 28px;
+  }
+  .brand{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:10px;
+    margin-bottom:24px;
+  }
+  .brand svg{width:54px;height:54px;display:block}
+  .brand-name{
+    font-size:15px;
+    font-weight:600;
+    letter-spacing:.26em;
+    color:var(--txt);
+    text-transform:lowercase;
+  }
+  .head{text-align:center;margin-bottom:22px}
+  .head h1{
+    font-size:24px;
+    font-weight:700;
+    letter-spacing:-.02em;
+    margin-bottom:6px;
+  }
+  .head p{
+    font-size:14px;
+    line-height:1.5;
+    color:var(--muted);
+  }
+  .user-pill{
+    display:none;
+    margin:0 auto 18px;
+    padding:6px 12px;
+    border-radius:999px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    font-size:12px;
+    color:var(--txt);
+    text-align:center;
+    width:fit-content;
+    max-width:100%;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .user-pill.on{display:block}
+  form{display:flex;flex-direction:column;gap:12px}
+  .field{position:relative}
+  .sr-only{
+    position:absolute;width:1px;height:1px;overflow:hidden;
+    clip:rect(0,0,0,0);white-space:nowrap;border:0;
+  }
+  input{
+    width:100%;
+    height:50px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:0 46px 0 15px;
+    color:var(--txt);
+    font-family:inherit;
+    font-size:15px;
+    outline:none;
+    transition:border-color .15s ease;
+  }
+  input::placeholder{color:var(--muted)}
+  input:focus{border-color:var(--line-focus)}
+  .eye{
+    position:absolute;right:10px;top:50%;transform:translateY(-50%);
+    width:34px;height:34px;border:0;background:transparent;
+    color:var(--muted);cursor:pointer;display:grid;place-items:center;
+    border-radius:10px;
+  }
+  .eye:hover{color:var(--txt)}
+  .eye svg{width:18px;height:18px}
+  .rules{
+    list-style:none;
+    display:grid;
+    gap:6px;
+    margin:4px 2px 6px;
+    font-size:12.5px;
+    color:var(--muted);
+  }
+  .rules li{display:flex;align-items:center;gap:8px}
+  .rules li .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:rgba(255,255,255,.22);
+    flex-shrink:0;
+    transition:background .15s ease;
+  }
+  .rules li.ok{color:var(--txt)}
+  .rules li.ok .dot{background:var(--ok)}
+  .msg{
+    display:none;
+    font-size:13px;
+    line-height:1.45;
+    padding:10px 12px;
+    border-radius:12px;
+    border:1px solid transparent;
+  }
+  .msg.on{display:block}
+  .msg.err{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.3);color:#FCA5A5}
+  .msg.ok{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.3);color:#6EE7B7}
+  .btn{
+    height:50px;
+    border:0;
+    border-radius:14px;
+    background:var(--txt);
+    color:var(--bg);
+    font-family:inherit;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+    transition:opacity .15s ease, transform .08s ease;
+  }
+  .btn:hover{opacity:.92}
+  .btn:active{transform:scale(.99)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn-ghost{
+    height:44px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:transparent;
+    color:var(--txt);
+    font-family:inherit;
+    font-size:14px;
+    font-weight:500;
+    cursor:pointer;
+    text-decoration:none;
+    display:grid;
+    place-items:center;
+  }
+  .btn-ghost:hover{border-color:var(--line-focus)}
+  .state-box{display:none;flex-direction:column;gap:12px;text-align:center}
+  .state-box.on{display:flex}
+  .foot{
+    margin-top:22px;
+    text-align:center;
+    font-size:12px;
+    color:var(--faint);
+    letter-spacing:.04em;
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand" aria-label="axis hub">
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <ellipse cx="32" cy="32" rx="28.5" ry="10.8" transform="rotate(-32 32 32)" stroke="#fff" stroke-width="1.5" opacity=".82"/>
+        <path d="M29.8 14 L34.2 14 L49.8 50 L43.6 50 L32 23.1 L23 44 L15.9 46.3 Z" fill="#fff"/>
+        <path d="M56.2 16.9 A28.5 10.8 -32 0 1 7.8 47.1" stroke="#fff" stroke-width="1.9"/>
+        <circle cx="53.4" cy="14.9" r="3.2" stroke="#fff" stroke-width="1.4" fill="none"/>
+        <circle cx="53.4" cy="14.9" r="1.5" fill="#fff"/>
+      </svg>
+      <span class="brand-name">axis hub</span>
+    </div>
+
+    <header class="head">
+      <h1 id="page-title">Validando acesso...</h1>
+      <p id="page-subtitle">Aguarde um instante enquanto verificamos seu link seguro.</p>
+    </header>
+
+    <div class="user-pill" id="user-pill"></div>
+
+    <!-- Form: Definir / Redefinir senha -->
+    <form id="password-form" novalidate style="display:none">
+      <div class="field">
+        <label class="sr-only" for="pass1">Nova senha</label>
+        <input id="pass1" type="password" autocomplete="new-password" placeholder="Nova senha">
+        <button type="button" class="eye" data-toggle="pass1" aria-label="Mostrar senha">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg>
+        </button>
+      </div>
+
+      <div class="field">
+        <label class="sr-only" for="pass2">Confirmar senha</label>
+        <input id="pass2" type="password" autocomplete="new-password" placeholder="Confirmar nova senha">
+        <button type="button" class="eye" data-toggle="pass2" aria-label="Mostrar confirmação">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg>
+        </button>
+      </div>
+
+      <ul class="rules" aria-label="Requisitos da senha">
+        <li id="rule-len"><span class="dot"></span>Pelo menos 8 caracteres</li>
+        <li id="rule-letter"><span class="dot"></span>Pelo menos uma letra</li>
+        <li id="rule-num"><span class="dot"></span>Pelo menos um número</li>
+        <li id="rule-match"><span class="dot"></span>As duas senhas coincidem</li>
+      </ul>
+
+      <div class="msg" id="form-msg" role="alert"></div>
+      <button type="submit" class="btn" id="btn-save">Salvar senha</button>
+    </form>
+
+    <!-- Estado: Link expirado / solicitar novo link -->
+    <section class="state-box" id="expired-box">
+      <div class="msg err on" id="expired-msg">Este link expirou ou já foi utilizado. Informe seu e-mail abaixo para receber um novo link.</div>
+      <form id="resend-form" novalidate>
+        <div class="field">
+          <label class="sr-only" for="resend-email">Seu e-mail</label>
+          <input id="resend-email" type="email" inputmode="email" autocomplete="email" placeholder="Seu e-mail cadastrado" style="padding-right:15px">
+        </div>
+        <div class="msg" id="resend-msg" role="alert"></div>
+        <button type="submit" class="btn" id="btn-resend">Enviar novo link</button>
+      </form>
+      <a class="btn-ghost" href="/">Voltar para o login</a>
+    </section>
+
+    <!-- Estado: Sucesso -->
+    <section class="state-box" id="success-box">
+      <div class="msg ok on" id="success-msg">Senha salva com sucesso!</div>
+      <a class="btn" href="/" style="display:grid;place-items:center;text-decoration:none">Entrar no axis hub</a>
+    </section>
+
+    <p class="foot">o eixo do seu negócio</p>
+  </main>
+
+<script>
+(function(){
+  const titleEl = document.getElementById("page-title");
+  const subtitleEl = document.getElementById("page-subtitle");
+  const userPill = document.getElementById("user-pill");
+  const passForm = document.getElementById("password-form");
+  const expiredBox = document.getElementById("expired-box");
+  const expiredMsg = document.getElementById("expired-msg");
+  const successBox = document.getElementById("success-box");
+  const successMsg = document.getElementById("success-msg");
+  const pass1 = document.getElementById("pass1");
+  const pass2 = document.getElementById("pass2");
+  const formMsg = document.getElementById("form-msg");
+  const btnSave = document.getElementById("btn-save");
+  const resendForm = document.getElementById("resend-form");
+  const resendMsg = document.getElementById("resend-msg");
+  const btnResend = document.getElementById("btn-resend");
+
+  const ruleLen = document.getElementById("rule-len");
+  const ruleLetter = document.getElementById("rule-letter");
+  const ruleNum = document.getElementById("rule-num");
+  const ruleMatch = document.getElementById("rule-match");
+
+  let sbClient = null;
+  let linkMode = "recovery";
+
+  function showMessage(el, text, isOk){
+    el.textContent = text;
+    el.className = "msg on " + (isOk ? "ok" : "err");
+  }
+  function hideMessage(el){
+    el.className = "msg";
+    el.textContent = "";
+  }
+
+  document.querySelectorAll("[data-toggle]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      const input = document.getElementById(btn.getAttribute("data-toggle"));
+      if(!input) return;
+      input.type = input.type === "password" ? "text" : "password";
+      input.focus();
+    });
+  });
+
+  function checkRules(){
+    const v1 = pass1.value;
+    const v2 = pass2.value;
+    const okLen = v1.length >= 8;
+    const okLetter = /[A-Za-zÀ-ÿ]/.test(v1);
+    const okNum = /\d/.test(v1);
+    const okMatch = v1.length > 0 && v1 === v2;
+    ruleLen.classList.toggle("ok", okLen);
+    ruleLetter.classList.toggle("ok", okLetter);
+    ruleNum.classList.toggle("ok", okNum);
+    ruleMatch.classList.toggle("ok", okMatch);
+    return okLen && okLetter && okNum && okMatch;
+  }
+  pass1.addEventListener("input", checkRules);
+  pass2.addEventListener("input", checkRules);
+
+  function showPasswordForm(user){
+    expiredBox.classList.remove("on");
+    successBox.classList.remove("on");
+    passForm.style.display = "flex";
+    if(linkMode === "invite"){
+      titleEl.textContent = "Bem-vindo ao axis hub.";
+      subtitleEl.textContent = "Defina sua senha para ativar o acesso ao painel da sua loja.";
+      btnSave.textContent = "Ativar conta e salvar senha";
+    } else {
+      titleEl.textContent = "Redefinir senha.";
+      subtitleEl.textContent = "Crie uma nova senha segura para acessar sua conta.";
+      btnSave.textContent = "Salvar nova senha";
+    }
+    if(user && user.email){
+      userPill.textContent = user.email;
+      userPill.classList.add("on");
+    }
+  }
+
+  function showExpired(reason){
+    passForm.style.display = "none";
+    successBox.classList.remove("on");
+    titleEl.textContent = "Link expirado.";
+    subtitleEl.textContent = "Por segurança, links de senha expiram rapidamente ou valem apenas uma vez.";
+    if(reason) expiredMsg.textContent = reason;
+    expiredBox.classList.add("on");
+  }
+
+  async function initClient(){
+    if(sbClient) return sbClient;
+    const res = await fetch("/api/config", { cache: "no-store" });
+    if(!res.ok) throw new Error("Não foi possível carregar a configuração do servidor.");
+    const cfg = await res.json();
+    if(!cfg.supabaseUrl || !cfg.supabasePublishableKey){
+      throw new Error("Configuração do Supabase ausente no servidor.");
+    }
+    sbClient = window.supabase.createClient(cfg.supabaseUrl, cfg.supabasePublishableKey);
+    return sbClient;
+  }
+
+  async function bootstrap(){
+    const hashParams = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
+    const queryParams = new URLSearchParams(window.location.search || "");
+    const typeParam = (hashParams.get("type") || queryParams.get("type") || "").toLowerCase();
+    if(typeParam === "invite" || typeParam === "signup") linkMode = "invite";
+
+    const errDesc = hashParams.get("error_description") || queryParams.get("error_description");
+    if(errDesc){
+      showExpired("Este link é inválido ou expirou (" + errDesc.replace(/\+/g, " ") + "). Solicite um novo link abaixo.");
+      return;
+    }
+
+    try {
+      const client = await initClient();
+      const code = queryParams.get("code");
+      const tokenHash = queryParams.get("token_hash");
+
+      if(code){
+        const ex = await client.auth.exchangeCodeForSession(code);
+        if(ex.error) throw ex.error;
+      } else if(tokenHash && typeParam){
+        const ver = await client.auth.verifyOtp({ token_hash: tokenHash, type: typeParam });
+        if(ver.error) throw ver.error;
+      }
+
+      const { data: { session }, error } = await client.auth.getSession();
+      if(error) throw error;
+
+      if(session && session.user){
+        showPasswordForm(session.user);
+        return;
+      }
+
+      // Listen briefly in case hash tokens are still being processed by supabase-js
+      let resolved = false;
+      client.auth.onAuthStateChange(function(event, nextSession){
+        if(!resolved && nextSession && nextSession.user && (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN" || event === "INITIAL_SESSION")){
+          resolved = true;
+          showPasswordForm(nextSession.user);
+        }
+      });
+
+      setTimeout(function(){
+        if(!resolved && passForm.style.display === "none"){
+          showExpired("Nenhum link ativo foi detectado. Solicite um novo e-mail de redefinição abaixo.");
+        }
+      }, 2200);
+    } catch(e){
+      showExpired("Não foi possível validar seu link: " + (e.message || "tente solicitar um novo link."));
+    }
+  }
+
+  passForm.addEventListener("submit", async function(ev){
+    ev.preventDefault();
+    hideMessage(formMsg);
+    if(!checkRules()){
+      showMessage(formMsg, "Preencha uma senha que atenda a todos os requisitos acima.", false);
+      return;
+    }
+    btnSave.disabled = true;
+    btnSave.textContent = "Salvando...";
+    try {
+      const client = await initClient();
+      const { error } = await client.auth.updateUser({ password: pass1.value });
+      if(error) throw error;
+
+      if(window.history && window.history.replaceState){
+        window.history.replaceState(null, "", window.location.pathname);
+      }
+
+      passForm.style.display = "none";
+      titleEl.textContent = "Tudo pronto.";
+      subtitleEl.textContent = linkMode === "invite"
+        ? "Sua conta foi ativada com segurança."
+        : "Sua nova senha foi salva com segurança.";
+      successMsg.textContent = "Senha atualizada! Você já pode acessar o painel do axis hub.";
+      successBox.classList.add("on");
+    } catch(e){
+      showMessage(formMsg, "Erro ao salvar senha: " + (e.message || "tente novamente."), false);
+      btnSave.disabled = false;
+      btnSave.textContent = linkMode === "invite" ? "Ativar conta e salvar senha" : "Salvar nova senha";
+    }
+  });
+
+  resendForm.addEventListener("submit", async function(ev){
+    ev.preventDefault();
+    hideMessage(resendMsg);
+    const email = document.getElementById("resend-email").value.trim().toLowerCase();
+    if(!email || email.indexOf("@") === -1){
+      showMessage(resendMsg, "Informe um e-mail válido.", false);
+      return;
+    }
+    btnResend.disabled = true;
+    btnResend.textContent = "Enviando...";
+    try {
+      const client = await initClient();
+      const { error } = await client.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + "/redefinir-senha.html"
+      });
+      if(error) throw error;
+      showMessage(resendMsg, "Novo link enviado para " + email + ". Verifique sua caixa de entrada e spam.", true);
+    } catch(e){
+      showMessage(resendMsg, "Erro ao enviar: " + (e.message || "tente novamente."), false);
+    } finally {
+      btnResend.disabled = false;
+      btnResend.textContent = "Enviar novo link";
+    }
+  });
+
+  bootstrap();
+})();
+</script>
+</body>
+</html>
