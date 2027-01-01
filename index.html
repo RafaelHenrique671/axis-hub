@@ -1019,6 +1019,20 @@
       <button type="button" class="forgot" id="btn-forgot-pass">esqueci minha senha</button>
     </form>
 
+    <form class="login" id="recovery-form" novalidate style="display:none">
+      <div class="field">
+        <label class="sr-only" for="nova-senha">Nova senha</label>
+        <input id="nova-senha" type="password" autocomplete="new-password" minlength="8" placeholder="Nova senha (mín. 8 caracteres)">
+      </div>
+      <div class="field">
+        <label class="sr-only" for="confirma-senha">Confirmar nova senha</label>
+        <input id="confirma-senha" type="password" autocomplete="new-password" minlength="8" placeholder="Confirmar nova senha">
+      </div>
+      <p class="form-error" id="recovery-error" role="alert"></p>
+      <button type="submit" class="btn-enter" id="btn-recovery-submit">Salvar nova senha</button>
+      <button type="button" class="forgot" id="btn-recovery-cancel">voltar para o login</button>
+    </form>
+
     <p class="signup">Ainda não tem acesso?
       <button type="button" data-toast="Solicite seu convite de acesso ao MasterADM do Axis Hub.">solicitar acesso</button>
     </p>
@@ -3444,7 +3458,66 @@
     });
   });
 
+  var loginFormEl = document.getElementById("login-form");
+  var recoveryFormEl = document.getElementById("recovery-form");
+  function setRecoveryMode(active){
+    if(loginFormEl) loginFormEl.style.display = active ? "none" : "";
+    if(recoveryFormEl) recoveryFormEl.style.display = active ? "" : "none";
+    if(active) show("login");
+  }
+  var recoveryCancelBtn = document.getElementById("btn-recovery-cancel");
+  if(recoveryCancelBtn){
+    recoveryCancelBtn.addEventListener("click", function(){ setRecoveryMode(false); });
+  }
+  if(recoveryFormEl){
+    recoveryFormEl.addEventListener("submit", async function(ev){
+      ev.preventDefault();
+      var p1 = document.getElementById("nova-senha").value;
+      var p2 = document.getElementById("confirma-senha").value;
+      var err = document.getElementById("recovery-error");
+      var btn = document.getElementById("btn-recovery-submit");
+      if(!p1 || p1.length < 8){
+        err.textContent = "A nova senha deve ter pelo menos 8 caracteres.";
+        err.classList.add("on");
+        return;
+      }
+      if(p1 !== p2){
+        err.textContent = "As senhas não coincidem.";
+        err.classList.add("on");
+        return;
+      }
+      err.classList.remove("on");
+      if(btn){ btn.disabled = true; btn.textContent = "Salvando..."; }
+      try {
+        var client = await getSupabaseClient();
+        var upd = await client.auth.updateUser({ password: p1 });
+        if(upd.error) throw upd.error;
+        document.getElementById("nova-senha").value = "";
+        document.getElementById("confirma-senha").value = "";
+        if(window.history && window.history.replaceState){
+          window.history.replaceState(null, "", window.location.pathname);
+        }
+        setRecoveryMode(false);
+        toast("Senha atualizada com sucesso! Faça login com a nova senha.");
+      } catch(e){
+        err.textContent = "Erro ao atualizar senha: " + (e.message || "tente novamente.");
+        err.classList.add("on");
+      } finally {
+        if(btn){ btn.disabled = false; btn.textContent = "Salvar nova senha"; }
+      }
+    });
+  }
+
   getSupabaseClient().then(function(client){
+    client.auth.onAuthStateChange(function(event){
+      if(event === "PASSWORD_RECOVERY"){
+        setRecoveryMode(true);
+        toast("Link validado! Defina sua nova senha abaixo.");
+      }
+    });
+    if(window.location.hash && window.location.hash.indexOf("type=recovery") > -1){
+      setRecoveryMode(true);
+    }
     return client.auth.getSession();
   }).then(function(res){
     if(res && res.data && res.data.session && res.data.session.user){
