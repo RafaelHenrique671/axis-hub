@@ -155,6 +155,9 @@
     background:#fff;box-shadow:0 0 8px rgba(255,255,255,.9);
   }
   nav.tabbar button:active{background:rgba(255,255,255,.07)}
+  body.no-tabbar nav.tabbar{display:none !important}
+  body.no-tabbar .wrap{padding-bottom:calc(var(--bottom-pad) + 42px)}
+  body.no-tabbar .toast{bottom:calc(var(--bottom-pad) + 28px)}
 
   .view{display:none}
   .view.on{display:block;animation:viewIn .55s cubic-bezier(.22,.8,.3,1)}
@@ -924,7 +927,7 @@
   }
 </style>
 </head>
-<body>
+<body class="no-tabbar">
 <canvas id="sky" aria-hidden="true"></canvas>
 
 <main class="wrap view on" id="view-home">
@@ -1703,22 +1706,22 @@
   </nav>
 </main>
 
-<nav class="tabbar" aria-label="Navegação principal">
-  <button class="active" data-tab="inicio">
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.2 3.5 10.6c-.3.3-.5.7-.5 1.1V20a1.6 1.6 0 0 0 1.6 1.6h4.2v-6h6.4v6h4.2A1.6 1.6 0 0 0 21 20v-8.3c0-.4-.2-.8-.5-1.1L12 3.2Z"/></svg>
-    Início
+<nav class="tabbar" aria-label="Navegação do painel administrativo">
+  <button class="active" data-tab="painel">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    Painel
   </button>
-  <button data-tab="explorar">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>
-    Explorar
+  <button data-tab="produtos">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+    Produtos
   </button>
-  <button data-tab="pedidos">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12.2a1.8 1.8 0 0 1-1.8 1.6H8a1.8 1.8 0 0 1-1.8-1.6L5 8Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg>
-    Pedidos
+  <button data-tab="novo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+    Novo
   </button>
-  <button data-tab="perfil">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.8"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg>
-    Perfil
+  <button data-tab="loja">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg>
+    Ver loja
   </button>
 </nav>
 
@@ -2386,8 +2389,14 @@
     ["home","login","hub","panel","laercio","calangos","amor","likeburg"].forEach(function(v){
       document.getElementById("view-"+v).classList.toggle("on", view===v);
     });
-    /* Like Burg tem barra inferior propria (sacola pop-up) */
-    document.querySelector("nav.tabbar").style.display = (view==="likeburg") ? "none" : "";
+    /* Barra inferior exclusiva dos paineis adm (oculta no site publico, login e Like Burg que tem barra propria) */
+    var tabbarOn = (view==="hub" || view==="panel" || view==="laercio" || view==="calangos" || view==="amor");
+    document.body.classList.toggle("no-tabbar", !tabbarOn);
+    if(tabbarOn){
+      document.querySelectorAll("nav.tabbar button").forEach(function(x){
+        x.classList.toggle("active", x.getAttribute("data-tab") === "painel");
+      });
+    }
     /* ceu estrelado so na home e no login; paineis adm em fundo
        solido da loja (preto; Like Burg roxo #160A24) */
     var skyOn = (view==="home" || view==="login");
@@ -3456,31 +3465,61 @@
   });
 
   var tabs = document.querySelectorAll("nav.tabbar button");
+  function activeStoreIdForTab(){
+    if(current === "laercio") return "laercio";
+    if(current === "calangos") return "calangos";
+    if(current === "amor") return "amor";
+    if(current === "panel" && panelStoreId) return panelStoreId;
+    if(session && session.storeId) return session.storeId;
+    return null;
+  }
+  function setActiveTab(key){
+    tabs.forEach(function(x){ x.classList.toggle("active", x.getAttribute("data-tab") === key); });
+  }
   tabs.forEach(function(tab){
     tab.addEventListener("click", function(){
-      tabs.forEach(function(x){ x.classList.remove("active"); });
-      tab.classList.add("active");
       var k = tab.getAttribute("data-tab");
-      if(k==="inicio"){
-        if(session && session.role==="master") openHub();
-        else if(session && panelStoreId) openPanel(panelStoreId);
-        else if(session) openPanel(session.storeId);
-        else if(current!=="home") show("home");
-        else window.scrollTo({top:0,behavior:"smooth"});
+      var beh = REDUCED ? "auto" : "smooth";
+      if(k === "painel"){
+        setActiveTab("painel");
+        if(current === "hub"){ window.scrollTo({top:0, behavior:beh}); }
+        else if(session && session.role === "master"){ openHub(); }
+        else { window.scrollTo({top:0, behavior:beh}); }
       }
-      else if(k==="explorar"){
-        if(session && session.role==="master"){ openHub(); return; }
-        var wasHome = current==="home";
-        if(!wasHome) show("home");
-        setTimeout(function(){
-          document.getElementById("lojas").scrollIntoView({behavior: REDUCED?"auto":"smooth"});
-        }, wasHome ? 0 : 150);
+      else if(k === "produtos"){
+        setActiveTab("produtos");
+        var listMap = { hub:"hub-grid", panel:"products", laercio:"lc-list", calangos:"cg-grid", amor:"am-grid" };
+        var target = document.getElementById(listMap[current] || "products");
+        if(target) target.scrollIntoView({behavior:beh, block:"start"});
       }
-      else if(k==="pedidos"){ toast("Seus pedidos aparecem aqui quando as lojas abrirem."); }
-      else if(k==="perfil"){
-        if(session && session.role==="master") openHub();
-        else if(session) openPanel(session.storeId);
-        else show("login");
+      else if(k === "novo"){
+        if(current === "hub"){
+          window.location.href = "/masteradm.html";
+          return;
+        }
+        setActiveTab("novo");
+        var toggleMap = {
+          panel:{btn:"btn-add-toggle", form:"add-form"},
+          laercio:{btn:"lc-add-toggle", form:"lc-add-form"},
+          calangos:{btn:"cg-new-toggle", form:"cg-add-form"},
+          amor:{btn:"am-new-toggle", form:"am-add-form"}
+        };
+        var cfg = toggleMap[current];
+        if(cfg){
+          var form = document.getElementById(cfg.form);
+          var btn = document.getElementById(cfg.btn);
+          if(form && !form.classList.contains("on") && btn) btn.click();
+          else if(form) form.scrollIntoView({behavior:beh, block:"start"});
+        }
+      }
+      else if(k === "loja"){
+        var sid = activeStoreIdForTab();
+        var url = sid && STORE_LIVE_URLS[sid];
+        if(url){
+          window.open(url, "_blank", "noopener");
+        } else {
+          toast("Abra o painel de uma loja para visualizar a vitrine pública dela.");
+        }
       }
     });
   });
