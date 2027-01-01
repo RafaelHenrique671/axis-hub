@@ -1142,6 +1142,19 @@
 
     (async () => {
       renderAll();
+      try {
+        const res = await fetch("/api/config", { cache: "no-store" });
+        if (res.ok) {
+          const cfg = await res.json();
+          if (cfg.supabaseUrl && cfg.supabasePublishableKey) {
+            sbCfg = { url: cfg.supabaseUrl, key: cfg.supabasePublishableKey };
+            const urlEl = document.getElementById("sbUrl");
+            const keyEl = document.getElementById("sbKey");
+            if (urlEl) urlEl.value = cfg.supabaseUrl;
+            if (keyEl) keyEl.value = cfg.supabasePublishableKey;
+          }
+        }
+      } catch (e) {}
       if (sbCfg.url && sbCfg.key) {
         try { await initSupabaseClient(sbCfg.url, sbCfg.key); await pullFromSupabase(); } catch (e) {}
       }
