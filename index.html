@@ -1071,7 +1071,7 @@
 
   <section class="hub-grid" id="hub-grid" aria-label="Lojas"></section>
 
-  <p class="demo-note">Demonstração local, ainda sem Supabase.<br>Preços da Laércio Moda são os reais do catálogo; os das outras lojas são ilustrativos.</p>
+  <p class="demo-note">Conectado ao Supabase em tempo real. Qualquer alteração de preço, promoção ou status reflete na hora na loja pública.</p>
 </main>
 
 <main class="wrap view" id="view-panel">
@@ -1128,7 +1128,7 @@
 
   <section class="products" id="products" aria-label="Catálogo da loja"></section>
 
-  <p class="demo-note">Demonstração local: preço, promoção e novos produtos<br>ficam salvos nesta sessão, ainda sem Supabase.</p>
+  <p class="demo-note">Sincronizado ao vivo com o Supabase. Alterações refletem imediatamente na loja.</p>
 </main>
 
 <main class="wrap view" id="view-laercio">
@@ -1269,7 +1269,7 @@
       </form>
     </div>
 
-    <p class="lc-note">Demonstração local: preço, promoção e tamanhos ficam salvos nesta sessão, ainda sem Supabase.<br>Preços exibidos são os reais do catálogo da loja.</p>
+    <p class="lc-note">Sincronizado ao vivo com o Supabase. Alterações refletem imediatamente na loja pública da Laércio Moda.</p>
   </div>
 </main>
 
@@ -1390,7 +1390,7 @@
       </form>
     </div>
 
-    <p class="cg-note">Demonstração local: preço, promoção e ativo/pausado ficam salvos nesta sessão, ainda sem Supabase.<br>Pedidos do dia são ilustrativos.</p>
+    <p class="cg-note">Sincronizado ao vivo com o Supabase. Alterações refletem imediatamente no cardápio público.</p>
   </div>
 </main>
 
@@ -1506,7 +1506,7 @@
       </form>
     </div>
 
-    <p class="cg-note">Demonstração local: preço, promoção e ativo/pausado ficam salvos nesta sessão, ainda sem Supabase.<br>Pedidos do dia são ilustrativos.</p>
+    <p class="cg-note">Sincronizado ao vivo com o Supabase. Alterações refletem imediatamente no cardápio público.</p>
   </div>
 </main>
 
@@ -1674,7 +1674,7 @@
       </form>
     </div>
 
-    <p class="lb-note">Demonstração local: preço, promoção e ativo/pausado ficam salvos nesta sessão, ainda sem Supabase.<br>Pedidos e faturamento do dia são ilustrativos.</p>
+    <p class="lb-note">Sincronizado ao vivo com o Supabase. Alterações refletem imediatamente no cardápio público da Like Burg.</p>
   </div>
 
   <nav class="lb-bottombar" aria-label="Navegação da Like Burg">
@@ -2446,6 +2446,127 @@
     amor: "amor",
     likeburg: "likeburg"
   };
+  var STORE_LIVE_URLS = {
+    laercio: "https://catalogo-laercio-moda-atacado.vercel.app",
+    calangos: "https://calangos-pizza.vercel.app",
+    amor: "https://amor-in-sushi.vercel.app",
+    likeburg: "https://like-burg.vercel.app"
+  };
+  var sbHydrated = false;
+  function slugifyLocal(str){
+    return String(str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || ("item-" + Date.now());
+  }
+  async function loadAllStoresFromSupabase(){
+    try {
+      var client = await getSupabaseClient();
+      var res = await Promise.all([
+        client.from("stores").select("*").order("name"),
+        client.from("categories").select("*").order("sort_order"),
+        client.from("products").select("*").order("sort_order")
+      ]);
+      var sRes = res[0], cRes = res[1], pRes = res[2];
+      if(sRes.error || cRes.error || pRes.error) return false;
+      var dbStores = sRes.data || [];
+      var dbCats = cRes.data || [];
+      var dbProds = pRes.data || [];
+      var catById = {};
+      dbCats.forEach(function(c){ catById[c.id] = c; });
+
+      dbStores.forEach(function(st){
+        var panelId = SLUG_TO_PANEL[(st.slug || "").toLowerCase()];
+        if(!panelId) return;
+        var local = storeById(panelId);
+        if(!local) return;
+        local.db_id = st.id;
+        local.slug = st.slug;
+        local.name = st.name || local.name;
+        local.whatsapp = st.whatsapp || "";
+        local.storeUrl = STORE_LIVE_URLS[panelId] || "";
+        local.categories = dbCats.filter(function(c){ return c.store_id === st.id; });
+        var oldByName = {};
+        (local.products || []).forEach(function(op){ oldByName[(op.name || "").toLowerCase()] = op; });
+        var matched = dbProds.filter(function(dp){ return dp.store_id === st.id; });
+        if(matched.length){
+          local.products = matched.map(function(dp){
+            var fallback = oldByName[(dp.name || "").toLowerCase()] || {};
+            var cat = catById[dp.category_id];
+            var attrs = dp.attributes_json || {};
+            var hasPromo = dp.promo_price !== null && dp.promo_price !== undefined && Number(dp.promo_price) > 0 && Number(dp.promo_price) < Number(dp.price);
+            return {
+              db_id: dp.id,
+              category_id: dp.category_id,
+              external_id: dp.external_id,
+              name: dp.name,
+              cat: cat ? cat.label : (fallback.cat || "Geral"),
+              desc: dp.description || fallback.desc || "",
+              price: Number(dp.price || 0),
+              promoOn: hasPromo,
+              promoPrice: hasPromo ? Number(dp.promo_price) : Math.max(0.01, Math.round(Number(dp.price || 0) * 0.9 * 100) / 100),
+              active: dp.active !== false,
+              sizes: Array.isArray(attrs.sizes) ? attrs.sizes : (fallback.sizes || ["P","M","G","GG"]),
+              img: dp.image_url || fallback.img || local.img,
+              pos: fallback.pos || "50% 50%"
+            };
+          });
+          local.realPrices = true;
+        }
+      });
+      sbHydrated = true;
+      return true;
+    } catch(_e){
+      return false;
+    }
+  }
+  async function persistProductToSupabase(store, prod){
+    if(!store || !prod || !prod.db_id || !session) return;
+    try {
+      var client = await getSupabaseClient();
+      var payload = {
+        price: Number(prod.price),
+        promo_price: prod.promoOn ? Number(prod.promoPrice) : null,
+        active: Boolean(prod.active),
+        updated_at: new Date().toISOString()
+      };
+      var r = await client.from("products").update(payload).eq("id", prod.db_id);
+      if(r.error) toast("Aviso ao salvar no Supabase: " + r.error.message);
+      else toast("Salvo ao vivo no Supabase — loja atualizada!");
+    } catch(e){
+      toast("Erro ao sincronizar: " + (e.message || "tente novamente."));
+    }
+  }
+  async function insertProductToSupabase(store, prod){
+    if(!store || !store.db_id || !prod || !session) return;
+    try {
+      var client = await getSupabaseClient();
+      var cat = (store.categories || []).find(function(c){
+        return (c.label || "").toLowerCase() === (prod.cat || "").toLowerCase() || (c.slug || "").toLowerCase() === slugifyLocal(prod.cat);
+      }) || (store.categories || [])[0];
+      var payload = {
+        store_id: store.db_id,
+        category_id: cat ? cat.id : null,
+        external_id: slugifyLocal(prod.name) + "-" + Date.now().toString().slice(-4),
+        name: prod.name,
+        description: prod.desc || "",
+        price: Number(prod.price),
+        promo_price: prod.promoOn ? Number(prod.promoPrice) : null,
+        image_url: (prod.img && !String(prod.img).startsWith("data:")) ? prod.img : "",
+        active: prod.active !== false,
+        featured: false,
+        sort_order: 99,
+        attributes_json: prod.sizes ? { sizes: prod.sizes } : {}
+      };
+      var r = await client.from("products").insert(payload).select("id, external_id").single();
+      if(r.error){
+        toast("Erro ao criar no Supabase: " + r.error.message);
+      } else if(r.data){
+        prod.db_id = r.data.id;
+        prod.external_id = r.data.external_id;
+        toast("Produto publicado ao vivo na loja!");
+      }
+    } catch(e){
+      toast("Erro ao criar no Supabase: " + (e.message || "tente novamente."));
+    }
+  }
   var sbClient = null;
   async function getSupabaseClient(){
     if(sbClient) return sbClient;
@@ -2531,8 +2652,9 @@
         + '<span class="meta-line"><span>'+(s.adm ? "Perfil "+s.adm : "Sem adm próprio ainda")+'</span>'
         + '<span>'+c.active+' produtos ativos</span>'
         + '<span>'+c.promos+(c.promos===1 ? " promoção" : " promoções")+'</span></span>'
-        + '<span class="open">Abrir painel '
-        + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>'
+        + '<span class="open" style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%"><span>Abrir painel '
+        + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></span>'
+        + (STORE_LIVE_URLS[s.id] ? '<a href="'+STORE_LIVE_URLS[s.id]+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="font-size:12px;color:rgba(255,255,255,.78);text-decoration:underline">Ver loja ↗</a>' : '')
         + '</span></span></button>';
     }).join("");
     document.getElementById("hub-stat-stores").textContent = STORES.length;
@@ -2605,7 +2727,7 @@
             p.price = v;
             if(p.promoOn && p.promoPrice >= p.price) p.promoPrice = Math.max(0.01, Math.round(p.price*0.9*100)/100);
             renderPanel();
-            toast("Salvo: "+p.name+" agora custa "+fmt(p.price)+".");
+            persistProductToSupabase(s, p);
           }
           else if(act === "save-promo"){
             var pv = parsePrice(card.querySelector(".in-promo").value);
@@ -2613,23 +2735,19 @@
             if(pv >= p.price){ toast("A promoção precisa ser menor que "+fmt(p.price)+"."); return; }
             p.promoPrice = pv; p.promoOn = true;
             renderPanel();
-            toast("Salvo: promoção de "+p.name+" por "+fmt(p.promoPrice)+".");
+            persistProductToSupabase(s, p);
           }
           else if(act === "promo"){
             p.promoOn = !p.promoOn;
             if(p.promoOn && p.promoPrice >= p.price)
               p.promoPrice = Math.max(0.01, Math.round(p.price*0.9*100)/100);
             renderPanel();
-            toast(p.promoOn
-              ? "Salvo: promoção ligada em "+p.name+" ("+fmt(p.promoPrice)+")."
-              : "Salvo: promoção desligada em "+p.name+".");
+            persistProductToSupabase(s, p);
           }
           else if(act === "active"){
             p.active = !p.active;
             renderPanel();
-            toast(p.active
-              ? "Salvo: "+p.name+" está ativo no catálogo."
-              : "Salvo: "+p.name+" foi pausado.");
+            persistProductToSupabase(s, p);
           }
         });
       });
@@ -2767,6 +2885,7 @@
     p.promoOn = lcDraft.promoOn;
     p.active = lcDraft.active;
     p.sizes = lcDraft.sizes.slice();
+    persistProductToSupabase(s, p);
     renderLaercio(true);
     document.getElementById("lc-confirm").classList.add("on");
     document.querySelector(".lc-preview").scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block:"start"});
@@ -2818,7 +2937,7 @@
     lcSel = 0; lcResetDraft();
     document.getElementById("lc-confirm").classList.remove("on");
     renderLaercio(false);
-    toast("Salvo: " + name + " entrou no catálogo por " + fmt(price) + ".");
+    insertProductToSupabase(s, s.products[0]);
   });
 
   /* ===== Calango's Pizza — Modelo 3 (grade do cardápio) =====
@@ -2892,8 +3011,7 @@
         var p = s.products[parseInt(el.getAttribute("data-cg-active"), 10)];
         p.active = !p.active;
         renderCalangos();
-        toast(p.active ? "Salvo: " + p.name + " está ativo no cardápio."
-                       : "Salvo: " + p.name + " foi pausado.");
+        persistProductToSupabase(cgStore(), p);
       });
     });
     var c = counts(s);
@@ -2927,6 +3045,7 @@
     else if(p.promoPrice >= p.price) p.promoPrice = Math.max(0.01, Math.round(p.price*0.9*100)/100);
     p.promoOn = cgDraftPromo;
     renderCalangos();
+    persistProductToSupabase(cgStore(), p);
     document.getElementById("cg-confirm").classList.add("on");
   });
   document.getElementById("cg-back").addEventListener("click", function(){
@@ -2968,7 +3087,7 @@
     cgFilter = "Todos"; cgEdit = -1;
     document.getElementById("cg-editor").classList.remove("on");
     renderCalangos();
-    toast("Salvo: " + name + " entrou no cardápio por " + fmt(price) + ".");
+    insertProductToSupabase(s, s.products[0]);
   });
 
   /* ===== Amor in Sushi — Modelo 3 (grade do cardápio) ===== */
@@ -3041,8 +3160,7 @@
         var p = s.products[parseInt(el.getAttribute("data-am-active"), 10)];
         p.active = !p.active;
         renderAmor();
-        toast(p.active ? "Salvo: " + p.name + " está ativo no cardápio."
-                       : "Salvo: " + p.name + " foi pausado.");
+        persistProductToSupabase(amStore(), p);
       });
     });
     var c = counts(s);
@@ -3076,6 +3194,7 @@
     else if(p.promoPrice >= p.price) p.promoPrice = Math.max(0.01, Math.round(p.price*0.9*100)/100);
     p.promoOn = amDraftPromo;
     renderAmor();
+    persistProductToSupabase(amStore(), p);
     document.getElementById("am-confirm").classList.add("on");
   });
   document.getElementById("am-back").addEventListener("click", function(){
@@ -3117,7 +3236,7 @@
     amFilter = "Todos"; amEdit = -1;
     document.getElementById("am-editor").classList.remove("on");
     renderAmor();
-    toast("Salvo: " + name + " entrou no cardápio por " + fmt(price) + ".");
+    insertProductToSupabase(s, s.products[0]);
   });
 
   /* ===== Like Burg — Modelo 1 (dashboard) =====
@@ -3210,6 +3329,7 @@
     else if(p.promoPrice >= p.price) p.promoPrice = Math.max(0.01, Math.round(p.price*0.9*100)/100);
     p.promoOn = lbDraftPromo;
     renderLikeBurg(p.name === "Bandeja Burguer");
+    persistProductToSupabase(lbStore(), p);
     document.getElementById("lb-confirm").classList.add("on");
     toast("Salvo: " + p.name + " agora custa " + fmt(p.promoOn ? p.promoPrice : p.price) + ".");
   });
@@ -3256,7 +3376,7 @@
     this.classList.remove("on");
     document.getElementById("lb-add-toggle").setAttribute("aria-expanded", "false");
     renderLikeBurg(false);
-    toast("Salvo: " + name + " entrou no cardápio por " + fmt(price) + ".");
+    insertProductToSupabase(s, s.products[s.products.length - 1]);
   });
   document.querySelectorAll("[data-lb-tab]").forEach(function(el){
     el.addEventListener("click", function(){
@@ -3394,7 +3514,10 @@
         if(res.error) throw res.error;
         toast("Link de redefinição enviado para " + email + ".");
       } catch(e){
-        err.textContent = "Não foi possível enviar o link: " + (e.message || "tente novamente.");
+        var raw = String((e && e.message) || "");
+        err.textContent = /rate limit/i.test(raw)
+          ? "Limite temporário de e-mails atingido. Aguarde alguns minutos antes de pedir outro link."
+          : "Não foi possível enviar o link: " + (raw || "tente novamente.");
         err.classList.add("on");
       }
     });
@@ -3429,6 +3552,7 @@
       }
       session = resolved;
       senha.value = "";
+      await loadAllStoresFromSupabase();
       if(session.role === "master"){
         openHub();
         toast("Bem-vindo, MasterADM — conectado ao Supabase.");
@@ -3522,7 +3646,10 @@
   }).then(function(res){
     if(res && res.data && res.data.session && res.data.session.user){
       return resolveSupabaseSession(res.data.session.user).then(function(resolved){
-        if(resolved) session = resolved;
+        if(resolved){
+          session = resolved;
+          return loadAllStoresFromSupabase();
+        }
       });
     }
   }).catch(function(){});
