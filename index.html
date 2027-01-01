@@ -957,9 +957,160 @@
     .hub-grid{grid-template-columns:repeat(4,1fr)}
     .hub-card .ph{height:170px}
   }
+  /* ===== Galeria Ver modelos ===== */
+  .models-top{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:18px 0 8px;
+  }
+  .models-top .back{margin:0}
+  .models-top .brand-mini{display:flex;align-items:center;gap:8px;opacity:.92}
+  .models-top .brand-mini svg{width:24px;height:24px}
+  .models-top .brand-mini span{font-size:15px;font-weight:700;letter-spacing:-.03em}
+  .models-top .brand-mini span b{font-weight:400;opacity:.7}
+
+  .models-head{padding:18px 0 18px}
+  .models-eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--faint);margin-bottom:10px;
+  }
+  .models-title{font-size:clamp(30px,7vw,42px);font-weight:800;letter-spacing:-.04em;line-height:1.05}
+  .models-sub{margin-top:10px;font-size:14.5px;line-height:1.5;color:var(--muted);max-width:520px}
+
+  .models-filters{
+    display:flex;gap:8px;overflow-x:auto;padding:4px 2px 18px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .models-filters::-webkit-scrollbar{display:none}
+  .mfilter{
+    flex:0 0 auto;padding:8px 14px;border-radius:999px;
+    font-size:12.5px;font-weight:600;letter-spacing:-.01em;
+    color:var(--muted);background:rgba(255,255,255,.04);
+    border:1px solid var(--line-soft);
+    transition:background .18s ease,color .18s ease,border-color .18s ease;
+  }
+  .mfilter:hover{color:var(--txt);border-color:var(--line)}
+  .mfilter.active{background:#fff;color:#000;border-color:#fff}
+
+  .models-grid{display:grid;grid-template-columns:1fr;gap:18px}
+  .model-card{
+    background:rgba(16,16,19,.84);
+    border:1px solid var(--line-soft);border-radius:22px;overflow:hidden;
+    transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+    display:flex;flex-direction:column;
+  }
+  .model-card:hover{border-color:rgba(255,255,255,.26);transform:translateY(-2px)}
+  .model-card.hidden{display:none}
+  @keyframes modelPulse{
+    0%{box-shadow:0 0 0 0 rgba(255,255,255,.45)}
+    60%{box-shadow:0 0 0 8px rgba(255,255,255,0)}
+    100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}
+  }
+  .model-card.is-highlighted{border-color:rgba(255,255,255,.65);animation:modelPulse 1.1s ease 2}
+
+  .model-media{
+    position:relative;display:block;width:100%;aspect-ratio:16/9;
+    background:#09090b;overflow:hidden;cursor:zoom-in;text-align:left;
+  }
+  .model-media img{width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+  .model-media:hover img{transform:scale(1.03)}
+  .model-zoom-hint{
+    position:absolute;right:10px;bottom:10px;
+    display:inline-flex;align-items:center;gap:5px;
+    padding:5px 9px;border-radius:999px;
+    background:rgba(0,0,0,.68);backdrop-filter:blur(8px);
+    border:1px solid rgba(255,255,255,.16);
+    font-size:11px;font-weight:600;color:#fff;
+  }
+  .model-zoom-hint svg{width:12px;height:12px}
+
+  .model-body{padding:16px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .model-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .model-num{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--faint);text-transform:uppercase}
+  .model-tag{
+    font-size:11px;font-weight:600;color:rgba(255,255,255,.82);
+    padding:4px 9px;border-radius:999px;
+    background:rgba(255,255,255,.06);border:1px solid var(--line-soft);
+  }
+  .model-name{font-size:20px;font-weight:700;letter-spacing:-.025em;line-height:1.15}
+  .model-desc{font-size:13.5px;line-height:1.45;color:var(--muted)}
+  .model-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:2px}
+  .model-swatches{display:flex;align-items:center;gap:6px}
+  .model-swatch{width:14px;height:14px;border-radius:50%;border:1px solid rgba(255,255,255,.22)}
+  .model-status{font-size:11px;font-weight:600;color:var(--faint)}
+  .model-status.live{color:rgba(255,255,255,.85);display:inline-flex;align-items:center;gap:5px}
+  .model-status.live::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.65)}
+
+  .model-actions{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+  .model-btn{
+    flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    padding:10px 12px;border-radius:12px;font-size:13px;font-weight:600;
+    border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);
+    text-decoration:none;transition:background .18s ease,border-color .18s ease,color .18s ease;
+  }
+  .model-btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3)}
+  .model-btn.primary{background:#fff;color:#000;border-color:#fff}
+  .model-btn.primary:hover{background:rgba(255,255,255,.9)}
+  .model-btn svg{width:14px;height:14px}
+
+  .models-cta{
+    margin-top:28px;padding:22px 20px;border-radius:22px;
+    background:rgba(255,255,255,.04);border:1px solid var(--line-soft);
+    display:flex;flex-direction:column;gap:12px;text-align:center;align-items:center;
+  }
+  .models-cta h3{font-size:18px;font-weight:700;letter-spacing:-.02em}
+  .models-cta p{font-size:13.5px;line-height:1.45;color:var(--muted);max-width:440px}
+
+  /* ===== Lightbox fullscreen ===== */
+  .lightbox{
+    position:fixed;inset:0;z-index:120;
+    background:rgba(0,0,0,.92);backdrop-filter:blur(12px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;
+    padding:16px;gap:14px;
+  }
+  .lightbox.on{display:flex}
+  .lb-close{
+    position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;
+    width:40px;height:40px;border-radius:50%;
+    background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);
+    display:grid;place-items:center;color:#fff;
+  }
+  .lb-close:hover{background:rgba(255,255,255,.18)}
+  .lb-stage{
+    position:relative;width:100%;max-width:1100px;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+  }
+  .lb-img{
+    width:100%;max-height:72vh;object-fit:contain;
+    border-radius:14px;border:1px solid rgba(255,255,255,.12);background:#000;
+  }
+  .lb-nav{
+    position:absolute;top:50%;transform:translateY(-50%);
+    width:38px;height:38px;border-radius:50%;
+    background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.22);
+    color:#fff;display:grid;place-items:center;z-index:2;
+  }
+  .lb-nav:hover{background:rgba(255,255,255,.16)}
+  .lb-nav.prev{left:8px}
+  .lb-nav.next{right:8px}
+  .lb-caption{
+    width:100%;max-width:1100px;
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+    padding:4px 4px 0;
+  }
+  .lb-caption strong{font-size:15px;font-weight:700;display:block}
+  .lb-caption span{font-size:12.5px;color:var(--muted)}
+  .lb-caption .model-btn{flex:0 0 auto;padding:9px 14px}
+
+  @media (min-width:860px){
+    .models-grid{grid-template-columns:repeat(2,1fr);gap:20px}
+    .lb-nav.prev{left:-52px}
+    .lb-nav.next{right:-52px}
+  }
   @media (prefers-reduced-motion:reduce){
     .rise{animation:none;opacity:1}
     .stage::before{animation:none}
+    .model-card.is-highlighted{animation:none}
     html{scroll-behavior:auto}
   }
 </style>
@@ -1002,7 +1153,7 @@
   <section class="stores" id="lojas">
     <div class="stores-head">
       <h2>Lojas em órbita</h2>
-      <button type="button" data-go="login">Ver modelos
+      <button type="button" data-go="modelos">Ver modelos
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
       </button>
     </div>
@@ -1068,6 +1219,226 @@
     </div>
     <p class="foot-note">Sua loja, seu catálogo, suas regras —<br>gravitando em torno de você.</p>
   </section>
+</main>
+
+<main class="wrap view" id="view-modelos" aria-label="Modelos de aplicativos por nicho">
+  <div class="models-top">
+    <button type="button" class="back" data-go="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      Voltar
+    </button>
+    <div class="brand-mini" aria-label="axis hub">
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <ellipse cx="32" cy="32" rx="28.5" ry="10.8" transform="rotate(-32 32 32)" stroke="#fff" stroke-width="1.8" opacity=".8"/>
+        <path d="M29.8 14 L34.2 14 L49.8 50 L43.6 50 L32 23.1 L23 44 L15.9 46.3 Z" fill="#fff"/>
+        <path d="M56.2 16.9 A28.5 10.8 -32 0 1 7.8 47.1" stroke="#fff" stroke-width="2"/>
+        <circle cx="53.4" cy="14.9" r="3.2" stroke="#fff" stroke-width="1.5" fill="none"/>
+        <circle cx="53.4" cy="14.9" r="1.5" fill="#fff"/>
+      </svg>
+      <span>axis <b>hub</b></span>
+    </div>
+  </div>
+
+  <header class="models-head">
+    <span class="models-eyebrow">Modelos web · 100% personalizáveis</span>
+    <h1 class="models-title">Seu app,<br>com a sua cara.</h1>
+    <p class="models-sub">Escolha um nicho para ver como o aplicativo web pode ficar. Tudo é <strong>totalmente personalizável</strong>: logo, cores, tipografia, catálogo, preços, regras de pedido e WhatsApp da sua loja.</p>
+  </header>
+
+  <div class="models-filters" role="tablist" aria-label="Filtrar modelos por categoria">
+    <button type="button" class="mfilter active" data-model-filter="Todos" role="tab" aria-selected="true">Todos (7)</button>
+    <button type="button" class="mfilter" data-model-filter="Catálogo" role="tab" aria-selected="false">Catálogo</button>
+    <button type="button" class="mfilter" data-model-filter="Delivery" role="tab" aria-selected="false">Delivery</button>
+    <button type="button" class="mfilter" data-model-filter="Agendamento" role="tab" aria-selected="false">Agendamento</button>
+    <button type="button" class="mfilter" data-model-filter="Encomendas" role="tab" aria-selected="false">Encomendas</button>
+    <button type="button" class="mfilter" data-model-filter="Serviços" role="tab" aria-selected="false">Serviços</button>
+  </div>
+
+  <section class="models-grid" id="models-grid" aria-label="Lista de modelos disponíveis">
+    <article class="model-card" id="model-card-moda-atacado" data-model-cat="Catálogo" data-model-niche="Moda Atacado">
+      <button type="button" class="model-media" data-model-zoom="0" aria-label="Ampliar visual do Modelo 01 — Moda Atacado">
+        <img src="assets/modelo-01-moda-atacado.webp" alt="Modelo 01 Moda Atacado: aplicativo web com grade de cores, tamanhos e pedido mínimo" loading="lazy">
+        <span class="model-zoom-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg>Ampliar</span>
+      </button>
+      <div class="model-body">
+        <div class="model-meta"><span class="model-num">Modelo 01</span><span class="model-tag">Catálogo</span></div>
+        <h2 class="model-name">Moda Atacado</h2>
+        <p class="model-desc">Visual B2B de alto padrão com grade por cor e tamanho (P, M, G, GG), progresso de pedido mínimo e resumo direto para fechar no WhatsApp. Totalmente personalizável com a identidade da sua marca.</p>
+        <div class="model-row">
+          <div class="model-swatches" aria-label="Paleta de exemplo">
+            <span class="model-swatch" style="background:#0B0B0B" title="#0B0B0B"></span>
+            <span class="model-swatch" style="background:#C9A227" title="#C9A227"></span>
+            <span class="model-swatch" style="background:#E3B341" title="#E3B341"></span>
+            <span class="model-swatch" style="background:#F5F5F5" title="#F5F5F5"></span>
+          </div>
+          <span class="model-status live">Demo ao vivo</span>
+        </div>
+        <div class="model-actions">
+          <button type="button" class="model-btn" data-model-zoom="0">Ver tela cheia</button>
+          <a class="model-btn primary" href="https://catalogo-laercio-moda-atacado.vercel.app" target="_blank" rel="noopener">Abrir demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+        </div>
+      </div>
+    </article>
+
+    <article class="model-card" id="model-card-pizzaria" data-model-cat="Delivery" data-model-niche="Pizzaria">
+      <button type="button" class="model-media" data-model-zoom="1" aria-label="Ampliar visual do Modelo 02 — Pizzaria">
+        <img src="assets/modelo-02-pizzaria.webp" alt="Modelo 02 Pizzaria: aplicativo web de delivery com montagem meio a meio" loading="lazy">
+        <span class="model-zoom-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg>Ampliar</span>
+      </button>
+      <div class="model-body">
+        <div class="model-meta"><span class="model-num">Modelo 02</span><span class="model-tag">Delivery</span></div>
+        <h2 class="model-name">Pizzaria</h2>
+        <p class="model-desc">Cardápio visual escuro com montagem meio a meio, combos, bebidas, acompanhamento de status e carrinho rápido sem comissão por pedido. Cores, fontes e cardápio 100% editáveis.</p>
+        <div class="model-row">
+          <div class="model-swatches" aria-label="Paleta de exemplo">
+            <span class="model-swatch" style="background:#0A0A0A" title="#0A0A0A"></span>
+            <span class="model-swatch" style="background:#EBA305" title="#EBA305"></span>
+            <span class="model-swatch" style="background:#D90416" title="#D90416"></span>
+            <span class="model-swatch" style="background:#FFF5E6" title="#FFF5E6"></span>
+          </div>
+          <span class="model-status live">Demo ao vivo</span>
+        </div>
+        <div class="model-actions">
+          <button type="button" class="model-btn" data-model-zoom="1">Ver tela cheia</button>
+          <a class="model-btn primary" href="https://calangos-pizza.vercel.app" target="_blank" rel="noopener">Abrir demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+        </div>
+      </div>
+    </article>
+
+    <article class="model-card" id="model-card-sushi" data-model-cat="Delivery" data-model-niche="Sushi & Japa">
+      <button type="button" class="model-media" data-model-zoom="2" aria-label="Ampliar visual do Modelo 03 — Sushi & Japa">
+        <img src="assets/modelo-03-sushi.webp" alt="Modelo 03 Sushi: aplicativo web com montador de combos peça a peça" loading="lazy">
+        <span class="model-zoom-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg>Ampliar</span>
+      </button>
+      <div class="model-body">
+        <div class="model-meta"><span class="model-num">Modelo 03</span><span class="model-tag">Delivery</span></div>
+        <h2 class="model-name">Sushi &amp; Japa</h2>
+        <p class="model-desc">Experiência interativa para montar combos peça a peça com contador visual, categorias rápidas (combo, temaki, poke, yakisoba) e barra de recompensa. Adaptável às cores da sua marca.</p>
+        <div class="model-row">
+          <div class="model-swatches" aria-label="Paleta de exemplo">
+            <span class="model-swatch" style="background:#0D0D0D" title="#0D0D0D"></span>
+            <span class="model-swatch" style="background:#DD5324" title="#DD5324"></span>
+            <span class="model-swatch" style="background:#F06423" title="#F06423"></span>
+            <span class="model-swatch" style="background:#FFFFFF" title="#FFFFFF"></span>
+          </div>
+          <span class="model-status live">Demo ao vivo</span>
+        </div>
+        <div class="model-actions">
+          <button type="button" class="model-btn" data-model-zoom="2">Ver tela cheia</button>
+          <a class="model-btn primary" href="https://amor-in-sushi.vercel.app" target="_blank" rel="noopener">Abrir demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+        </div>
+      </div>
+    </article>
+
+    <article class="model-card" id="model-card-hamburgueria" data-model-cat="Delivery" data-model-niche="Hamburgueria">
+      <button type="button" class="model-media" data-model-zoom="3" aria-label="Ampliar visual do Modelo 04 — Hamburgueria">
+        <img src="assets/modelo-04-hamburgueria.webp" alt="Modelo 04 Hamburgueria: aplicativo web de delivery com combos e barra de entrega grátis" loading="lazy">
+        <span class="model-zoom-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg>Ampliar</span>
+      </button>
+      <div class="model-body">
+        <div class="model-meta"><span class="model-num">Modelo 04</span><span class="model-tag">Delivery</span></div>
+        <h2 class="model-name">Hamburgueria</h2>
+        <p class="model-desc">Cardápio vibrante com destaque para combos, barra dinâmica de entrega grátis, grade em 2 colunas e sacola fixa de alta conversão. Personalizável em cores, fotos e promoções.</p>
+        <div class="model-row">
+          <div class="model-swatches" aria-label="Paleta de exemplo">
+            <span class="model-swatch" style="background:#160A24" title="#160A24"></span>
+            <span class="model-swatch" style="background:#FF7A1A" title="#FF7A1A"></span>
+            <span class="model-swatch" style="background:#FFF6E8" title="#FFF6E8"></span>
+            <span class="model-swatch" style="background:#24123A" title="#24123A"></span>
+          </div>
+          <span class="model-status live">Demo ao vivo</span>
+        </div>
+        <div class="model-actions">
+          <button type="button" class="model-btn" data-model-zoom="3">Ver tela cheia</button>
+          <a class="model-btn primary" href="https://like-burg.vercel.app" target="_blank" rel="noopener">Abrir demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+        </div>
+      </div>
+    </article>
+
+    <article class="model-card" id="model-card-barbearia" data-model-cat="Agendamento" data-model-niche="Barbearia">
+      <button type="button" class="model-media" data-model-zoom="4" aria-label="Ampliar visual do Modelo 05 — Barbearia">
+        <img src="assets/modelo-05-barbearia.webp" alt="Modelo 05 Barbearia: aplicativo web de agendamento por serviço, profissional e horário" loading="lazy">
+        <span class="model-zoom-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg>Ampliar</span>
+      </button>
+      <div class="model-body">
+        <div class="model-meta"><span class="model-num">Modelo 05</span><span class="model-tag">Agendamento</span></div>
+        <h2 class="model-name">Barbearia</h2>
+        <p class="model-desc">Fluxo limpo para escolher serviço, duração, profissional e horário disponível direto pelo celular — com confirmação rápida e identidade totalmente customizável para o seu espaço.</p>
+        <div class="model-row">
+          <div class="model-swatches" aria-label="Paleta de exemplo">
+            <span class="model-swatch" style="background:#0B0B0D" title="#0B0B0D"></span>
+            <span class="model-swatch" style="background:#C8A97E" title="#C8A97E"></span>
+            <span class="model-swatch" style="background:#D4D4D8" title="#D4D4D8"></span>
+            <span class="model-swatch" style="background:#1A1A1F" title="#1A1A1F"></span>
+          </div>
+          <span class="model-status">Conceito sob medida</span>
+        </div>
+        <div class="model-actions">
+          <button type="button" class="model-btn" data-model-zoom="4">Ver tela cheia</button>
+          <button type="button" class="model-btn primary" data-go="login">Quero este modelo</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="model-card" id="model-card-confeitaria" data-model-cat="Encomendas" data-model-niche="Confeitaria">
+      <button type="button" class="model-media" data-model-zoom="5" aria-label="Ampliar visual do Modelo 06 — Confeitaria">
+        <img src="assets/modelo-06-confeitaria.webp" alt="Modelo 06 Confeitaria: aplicativo web de encomendas e personalização de bolos" loading="lazy">
+        <span class="model-zoom-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg>Ampliar</span>
+      </button>
+      <div class="model-body">
+        <div class="model-meta"><span class="model-num">Modelo 06</span><span class="model-tag">Encomendas</span></div>
+        <h2 class="model-name">Confeitaria</h2>
+        <p class="model-desc">Vitrine sofisticada com montador de bolo (tamanho, massa, recheio), escolha da data de entrega e cesta de encomendas. Cores, etapas e cardápio 100% personalizáveis.</p>
+        <div class="model-row">
+          <div class="model-swatches" aria-label="Paleta de exemplo">
+            <span class="model-swatch" style="background:#15080A" title="#15080A"></span>
+            <span class="model-swatch" style="background:#381614" title="#381614"></span>
+            <span class="model-swatch" style="background:#D4A373" title="#D4A373"></span>
+            <span class="model-swatch" style="background:#F5E6D3" title="#F5E6D3"></span>
+          </div>
+          <span class="model-status">Conceito sob medida</span>
+        </div>
+        <div class="model-actions">
+          <button type="button" class="model-btn" data-model-zoom="5">Ver tela cheia</button>
+          <button type="button" class="model-btn primary" data-go="login">Quero este modelo</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="model-card" id="model-card-estetica" data-model-cat="Serviços" data-model-niche="Estética">
+      <button type="button" class="model-media" data-model-zoom="6" aria-label="Ampliar visual do Modelo 07 — Estética">
+        <img src="assets/modelo-07-estetica.webp" alt="Modelo 07 Estética: aplicativo web para serviços, pacotes e agendamento de sessões" loading="lazy">
+        <span class="model-zoom-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg>Ampliar</span>
+      </button>
+      <div class="model-body">
+        <div class="model-meta"><span class="model-num">Modelo 07</span><span class="model-tag">Serviços</span></div>
+        <h2 class="model-name">Estética</h2>
+        <p class="model-desc">Estética minimalista para clínicas e espaços de bem-estar, com agenda de sessões, acompanhamento de pacotes e categorias (facial, corporal, spa). Totalmente adaptado à sua marca.</p>
+        <div class="model-row">
+          <div class="model-swatches" aria-label="Paleta de exemplo">
+            <span class="model-swatch" style="background:#0E1110" title="#0E1110"></span>
+            <span class="model-swatch" style="background:#C9A46A" title="#C9A46A"></span>
+            <span class="model-swatch" style="background:#E8E4DC" title="#E8E4DC"></span>
+            <span class="model-swatch" style="background:#6E8578" title="#6E8578"></span>
+          </div>
+          <span class="model-status">Conceito sob medida</span>
+        </div>
+        <div class="model-actions">
+          <button type="button" class="model-btn" data-model-zoom="6">Ver tela cheia</button>
+          <button type="button" class="model-btn primary" data-go="login">Quero este modelo</button>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <div class="models-cta">
+    <h3>Todos os modelos são ponto de partida</h3>
+    <p>A identidade visual, paleta de cores, tipografia, textos, fotos e fluxos de pedido são <strong>100% personalizáveis</strong> para o seu aplicativo web no <strong>axis hub</strong>.</p>
+    <button type="button" class="btn-primary" data-go="login">
+      Acessar painel
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
+    </button>
+  </div>
 </main>
 
 <main class="wrap view" id="view-login">
@@ -1808,6 +2179,28 @@
   </button>
 </nav>
 
+<div class="lightbox" id="model-lightbox" role="dialog" aria-modal="true" aria-label="Visualização ampliada do modelo">
+  <button type="button" class="lb-close" id="lb-close" aria-label="Fechar visualização">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+  </button>
+  <div class="lb-stage">
+    <button type="button" class="lb-nav prev" id="lb-prev" aria-label="Modelo anterior">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <img class="lb-img" id="lb-img" src="" alt="">
+    <button type="button" class="lb-nav next" id="lb-next" aria-label="Próximo modelo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+  </div>
+  <div class="lb-caption">
+    <div>
+      <strong id="lb-title"></strong>
+      <span id="lb-desc"></span>
+    </div>
+    <a class="model-btn primary" id="lb-demo" href="#" target="_blank" rel="noopener" style="display:none">Abrir demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -2469,10 +2862,10 @@
 
   function show(view){
     current = view;
-    ["home","login","hub","panel","laercio","calangos","amor","likeburg"].forEach(function(v){
+    ["home","modelos","login","hub","panel","laercio","calangos","amor","likeburg"].forEach(function(v){
       document.getElementById("view-"+v).classList.toggle("on", view===v);
     });
-    /* Barra inferior exclusiva dos paineis adm (oculta no site publico, login e Like Burg que tem barra propria) */
+    /* Barra inferior exclusiva dos paineis adm (oculta no site publico, modelos, login e Like Burg que tem barra propria) */
     var tabbarOn = (view==="hub" || view==="panel" || view==="laercio" || view==="calangos" || view==="amor");
     document.body.classList.toggle("no-tabbar", !tabbarOn);
     if(tabbarOn){
@@ -2480,9 +2873,9 @@
         x.classList.toggle("active", x.getAttribute("data-tab") === "painel");
       });
     }
-    /* ceu estrelado so na home e no login; paineis adm em fundo
+    /* ceu estrelado so na home, modelos e login; paineis adm em fundo
        solido da loja (preto; Like Burg roxo #160A24) */
-    var skyOn = (view==="home" || view==="login");
+    var skyOn = (view==="home" || view==="modelos" || view==="login");
     document.body.classList.toggle("no-sky", !skyOn);
     document.body.classList.toggle("lb-solid", view==="likeburg");
     window.scrollTo({top:0, behavior: REDUCED ? "auto" : "smooth"});
@@ -3691,12 +4084,111 @@
     }
   });
 
+  var MODELS_DATA = [
+    { niche:"Moda Atacado", title:"Modelo 01 — Moda Atacado", desc:"Catálogo B2B com grade de cores, tamanhos e pedido mínimo · 100% personalizável.", img:"assets/modelo-01-moda-atacado.webp", demo:"https://catalogo-laercio-moda-atacado.vercel.app" },
+    { niche:"Pizzaria", title:"Modelo 02 — Pizzaria", desc:"Delivery com montagem meio a meio, combos e acompanhamento · 100% personalizável.", img:"assets/modelo-02-pizzaria.webp", demo:"https://calangos-pizza.vercel.app" },
+    { niche:"Sushi & Japa", title:"Modelo 03 — Sushi & Japa", desc:"Montador de combos peça a peça e barra de recompensa · 100% personalizável.", img:"assets/modelo-03-sushi.webp", demo:"https://amor-in-sushi.vercel.app" },
+    { niche:"Hamburgueria", title:"Modelo 04 — Hamburgueria", desc:"Cardápio de delivery com combos e barra de entrega grátis · 100% personalizável.", img:"assets/modelo-04-hamburgueria.webp", demo:"https://like-burg.vercel.app" },
+    { niche:"Barbearia", title:"Modelo 05 — Barbearia", desc:"Agendamento por serviço, profissional e horário · 100% personalizável.", img:"assets/modelo-05-barbearia.webp", demo:"" },
+    { niche:"Confeitaria", title:"Modelo 06 — Confeitaria", desc:"Encomendas com montador de bolo e escolha de data · 100% personalizável.", img:"assets/modelo-06-confeitaria.webp", demo:"" },
+    { niche:"Estética", title:"Modelo 07 — Estética", desc:"Serviços, pacotes de sessões e agenda · 100% personalizável.", img:"assets/modelo-07-estetica.webp", demo:"" }
+  ];
+
+  function setModelFilter(cat){
+    document.querySelectorAll("[data-model-filter]").forEach(function(b){
+      var on = b.getAttribute("data-model-filter") === cat;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    document.querySelectorAll(".model-card").forEach(function(card){
+      var match = (cat === "Todos") || (card.getAttribute("data-model-cat") === cat);
+      card.classList.toggle("hidden", !match);
+    });
+  }
+
+  document.querySelectorAll("[data-model-filter]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      setModelFilter(btn.getAttribute("data-model-filter"));
+    });
+  });
+
   document.querySelectorAll("[data-niche]").forEach(function(card){
     card.addEventListener("click", function(){
       var niche = card.getAttribute("data-niche");
-      toast("Modelo de " + niche + " pronto no axis hub — toque em Começar agora.");
+      setModelFilter("Todos");
+      show("modelos");
+      var target = document.querySelector('.model-card[data-model-niche="' + niche + '"]');
+      if(target){
+        setTimeout(function(){
+          target.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" });
+          target.classList.remove("is-highlighted");
+          void target.offsetWidth;
+          target.classList.add("is-highlighted");
+        }, 120);
+      }
     });
   });
+
+  var lbEl = document.getElementById("model-lightbox");
+  var lbImg = document.getElementById("lb-img");
+  var lbTitle = document.getElementById("lb-title");
+  var lbDesc = document.getElementById("lb-desc");
+  var lbDemo = document.getElementById("lb-demo");
+  var lbIndex = 0;
+
+  function renderLightbox(idx){
+    lbIndex = (idx + MODELS_DATA.length) % MODELS_DATA.length;
+    var m = MODELS_DATA[lbIndex];
+    lbImg.src = m.img;
+    lbImg.alt = m.title;
+    lbTitle.textContent = m.title;
+    lbDesc.textContent = m.desc;
+    if(m.demo){
+      lbDemo.href = m.demo;
+      lbDemo.style.display = "inline-flex";
+    } else {
+      lbDemo.style.display = "none";
+    }
+  }
+  function openLightbox(idx){
+    renderLightbox(idx);
+    lbEl.classList.add("on");
+    document.body.style.overflow = "hidden";
+  }
+  function closeLightbox(){
+    lbEl.classList.remove("on");
+    document.body.style.overflow = "";
+  }
+
+  document.querySelectorAll("[data-model-zoom]").forEach(function(el){
+    el.addEventListener("click", function(){
+      openLightbox(parseInt(el.getAttribute("data-model-zoom"), 10) || 0);
+    });
+  });
+  document.getElementById("lb-close").addEventListener("click", closeLightbox);
+  document.getElementById("lb-prev").addEventListener("click", function(){ renderLightbox(lbIndex - 1); });
+  document.getElementById("lb-next").addEventListener("click", function(){ renderLightbox(lbIndex + 1); });
+  lbEl.addEventListener("click", function(e){
+    if(e.target === lbEl) closeLightbox();
+  });
+  document.addEventListener("keydown", function(e){
+    if(!lbEl.classList.contains("on")) return;
+    if(e.key === "Escape") closeLightbox();
+    else if(e.key === "ArrowLeft") renderLightbox(lbIndex - 1);
+    else if(e.key === "ArrowRight") renderLightbox(lbIndex + 1);
+  });
+  var lbTouchX = null;
+  lbEl.addEventListener("touchstart", function(e){
+    if(e.touches && e.touches.length === 1) lbTouchX = e.touches[0].clientX;
+  }, { passive: true });
+  lbEl.addEventListener("touchend", function(e){
+    if(lbTouchX === null || !e.changedTouches || !e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - lbTouchX;
+    lbTouchX = null;
+    if(Math.abs(dx) > 48){
+      renderLightbox(lbIndex + (dx < 0 ? 1 : -1));
+    }
+  }, { passive: true });
 
   document.querySelectorAll("[data-store]").forEach(function(card){
     card.addEventListener("click", function(){
