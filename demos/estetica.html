@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Aura Botânica — Estética Demo · axis hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0E1110;
+    --surface:#161B19;
+    --surface-2:#1C2220;
+    --gold:#C9A46A;
+    --gold-dim:rgba(201,164,106,.14);
+    --gold-line:rgba(201,164,106,.34);
+    --alabaster:#E8E4DC;
+    --sage:#6E8578;
+    --sage-dim:rgba(110,133,120,.18);
+    --muted:rgba(232,228,220,.65);
+    --faint:rgba(232,228,220,.42);
+    --line:rgba(232,228,220,.10);
+    --pad-b:max(env(safe-area-inset-bottom,0px),12px);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--bg);color:var(--alabaster);font-family:'Inter',system-ui,-apple-system,sans-serif;min-height:100dvh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(500px 360px at 50% -40px,rgba(110,133,120,.18),transparent 70%);
+  }
+  button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+  img{display:block;max-width:100%}
+
+  .demo-bar{
+    position:sticky;top:0;z-index:40;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:9px 14px;background:rgba(14,17,16,.9);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);font-size:11.5px;color:var(--muted);
+  }
+  .demo-bar a{
+    color:var(--gold);text-decoration:none;font-weight:700;white-space:nowrap;
+    padding:4px 9px;border-radius:999px;border:1px solid var(--gold-line);background:var(--gold-dim);
+  }
+  .demo-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  .app{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:0 16px calc(92px + var(--pad-b))}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 0 12px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand-emblem{
+    width:38px;height:38px;border-radius:12px;background:var(--surface);
+    border:1px solid var(--gold-line);display:grid;place-items:center;
+  }
+  .brand-emblem svg{width:24px;height:24px}
+  .brand-text b{display:block;font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;letter-spacing:.03em;line-height:1;color:var(--alabaster)}
+  .brand-text small{display:block;font-size:10px;color:var(--sage);letter-spacing:.14em;text-transform:uppercase;margin-top:2px;font-weight:600}
+  .top-pill{font-size:11px;font-weight:600;color:var(--sage);padding:5px 10px;border-radius:999px;background:var(--sage-dim);border:1px solid rgba(110,133,120,.3)}
+
+  .screen{display:none}
+  .screen.on{display:block;animation:fadeUp .28s ease}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  .hero-card{
+    position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);
+    margin-bottom:14px;aspect-ratio:16/10;background:var(--surface);
+  }
+  .hero-card img{width:100%;height:100%;object-fit:cover;filter:brightness(.82)}
+  .hero-grad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,17,16,.08) 0%,rgba(14,17,16,.9) 100%)}
+  .hero-copy{position:absolute;left:16px;right:16px;bottom:14px}
+  .hero-copy .eyebrow{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+  .hero-copy h1{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:600;line-height:1.05;margin-top:3px;color:var(--alabaster)}
+  .hero-copy p{font-size:12.5px;color:var(--muted);margin-top:4px}
+
+  .pills{display:flex;gap:7px;overflow-x:auto;padding-bottom:14px;scrollbar-width:none}
+  .pills::-webkit-scrollbar{display:none}
+  .pill{
+    flex:0 0 auto;padding:7px 14px;border-radius:999px;font-size:11.5px;font-weight:600;
+    letter-spacing:.05em;text-transform:uppercase;background:var(--surface);border:1px solid var(--line);color:var(--muted);
+    transition:all .16s ease;
+  }
+  .pill.on{background:var(--gold);color:#0E1110;border-color:var(--gold)}
+
+  .svc-list{display:flex;flex-direction:column;gap:10px}
+  .svc-card{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);
+  }
+  .svc-info b{display:block;font-size:15px;font-weight:600;color:var(--alabaster)}
+  .svc-info .meta{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:11.5px;color:var(--faint)}
+  .svc-info .meta span{color:var(--sage);font-weight:600}
+  .svc-btn{
+    flex:0 0 auto;padding:8px 13px;border-radius:999px;background:var(--gold);color:#0E1110;
+    font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  }
+
+  .sec-title{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;margin-bottom:4px;color:var(--alabaster)}
+  .sec-sub{font-size:12.5px;color:var(--muted);margin-bottom:16px}
+  .sec-lbl{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:14px 0 8px}
+
+  .day-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:6px}
+  .day-btn{
+    padding:9px 2px;border-radius:12px;background:var(--surface);border:1px solid var(--line);
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+  }
+  .day-btn small{font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);font-weight:700}
+  .day-btn b{font-size:15px;font-weight:700}
+  .day-btn.on{background:var(--gold);color:#0E1110;border-color:var(--gold)}
+  .day-btn.on small{color:#0E1110;opacity:.75}
+
+  .slots{display:flex;flex-wrap:wrap;gap:8px}
+  .slot-btn{
+    padding:9px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);
+    font-size:13px;font-weight:600;color:var(--alabaster);
+  }
+  .slot-btn.on{background:var(--gold);color:#0E1110;border-color:var(--gold)}
+
+  .panel{
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px;
+  }
+  .panel-row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);padding:4px 0}
+  .panel-row b{color:var(--alabaster)}
+  .pkg-bar{height:7px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+  .pkg-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sage),var(--gold));border-radius:999px}
+
+  .cta-btn{
+    width:100%;padding:14px 16px;border-radius:999px;background:var(--gold);color:#0E1110;
+    font-size:13px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;margin-top:16px;
+  }
+
+  .pkg-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:11px;
+  }
+  .pkg-card .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .pkg-card b{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:600}
+  .pkg-card span{font-size:12px;font-weight:600;color:var(--gold)}
+  .pkg-card small{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+  .pkg-act{
+    margin-top:11px;padding:7px 13px;border-radius:999px;border:1px solid var(--gold-line);
+    background:var(--gold-dim);color:var(--gold);font-size:11.5px;font-weight:700;
+  }
+
+  .pref-row{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:13px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);margin-bottom:9px;
+  }
+  .pref-row b{display:block;font-size:13.5px}
+  .pref-row small{font-size:11.5px;color:var(--muted)}
+  .toggle{
+    width:44px;height:25px;border-radius:999px;background:#262d2a;position:relative;flex:0 0 44px;
+    transition:background .18s ease;
+  }
+  .toggle::after{
+    content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;
+    background:var(--alabaster);transition:transform .18s ease;
+  }
+  .toggle.on{background:var(--gold)}
+  .toggle.on::after{transform:translateX(19px);background:#0E1110}
+
+  .bottom-nav{
+    position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:35;
+    width:100%;max-width:460px;padding:8px 10px calc(8px + var(--pad-b));
+    background:rgba(14,17,16,.94);backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);
+    display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
+  }
+  .nav-btn{
+    display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;border-radius:12px;
+    font-size:10.5px;font-weight:600;color:var(--faint);
+  }
+  .nav-btn svg{width:20px;height:20px}
+  .nav-btn.on{color:var(--gold)}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(82px + var(--pad-b));transform:translateX(-50%) translateY(16px);
+    background:var(--gold);color:#0E1110;padding:10px 16px;border-radius:999px;
+    font-size:12.5px;font-weight:700;opacity:0;pointer-events:none;transition:all .22s ease;z-index:50;
+    max-width:90vw;text-align:center;
+  }
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .foot-note{
+    margin-top:20px;padding:13px;border-radius:14px;background:var(--surface);
+    border:1px solid var(--line);text-align:center;font-size:11.5px;line-height:1.45;color:var(--faint);
+  }
+  .foot-note strong{color:var(--gold)}
+</style>
+</head>
+<body>
+
+<div class="demo-bar">
+  <span>Modelo 07 · Demo interativa (100% personalizável)</span>
+  <a href="https://wa.me/5571986549155?text=Ol%C3%A1!%20Testei%20a%20demo%20de%20Est%C3%A9tica%20no%20axis%20hub%20e%20quero%20um%20app%20assim%20pra%20minha%20cl%C3%ADnica." target="_blank" rel="noopener">Quero esse app</a>
+</div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-emblem" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none">
+          <path d="M32 10C26 20 22 28 22 36a10 10 0 0 0 20 0c0-8-4-16-10-26z" stroke="#C9A46A" stroke-width="2.5"/>
+          <path d="M12 48c10 0 18-8 20-18M52 48c-10 0-18-8-20-18" stroke="#6E8578" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="32" cy="36" r="3" fill="#C9A46A"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <b>Aura Botânica</b>
+        <small>Estética &amp; Bem-Estar</small>
+      </div>
+    </div>
+    <span class="top-pill">Clínica Demo</span>
+  </header>
+
+  <!-- INÍCIO -->
+  <section class="screen on" id="scr-home">
+    <div class="hero-card">
+      <img src="../assets/nicho-estetica.webp" alt="Ambiente minimalista de clínica de estética com frascos de sérum e folhas verdes">
+      <div class="hero-grad"></div>
+      <div class="hero-copy">
+        <span class="eyebrow">Cuidado &amp; protocolos exclusivos</span>
+        <h1>Estética &amp; Bem-Estar</h1>
+        <p>Design minimalista para agendamento de sessões e acompanhamento de pacotes.</p>
+      </div>
+    </div>
+
+    <div class="pills" id="cat-pills">
+      <button type="button" class="pill on" data-cat="Todos">Todos</button>
+      <button type="button" class="pill" data-cat="Facial">Facial</button>
+      <button type="button" class="pill" data-cat="Corporal">Corporal</button>
+      <button type="button" class="pill" data-cat="Protocolos">Protocolos</button>
+      <button type="button" class="pill" data-cat="Spa">Spa</button>
+    </div>
+
+    <div class="svc-list" id="svc-list"></div>
+
+    <div class="foot-note">
+      <strong>Aura Botânica</strong> é um modelo fictício do <strong>axis hub</strong>.<br>
+      Cores, logo, tratamentos, pacotes e WhatsApp são 100% personalizáveis.
+    </div>
+  </section>
+
+  <!-- AGENDA -->
+  <section class="screen" id="scr-agenda">
+    <h1 class="sec-title">Agendar sessão</h1>
+    <p class="sec-sub">Escolha data e horário disponíveis para o seu protocolo.</p>
+
+    <div class="sec-lbl">Data</div>
+    <div class="day-strip" id="day-strip"></div>
+
+    <div class="sec-lbl">Horários disponíveis</div>
+    <div class="slots" id="slot-list"></div>
+
+    <div class="panel">
+      <div class="panel-row"><span>Tratamento</span><b id="ag-svc"></b></div>
+      <div class="panel-row"><span>Duração</span><b id="ag-dur"></b></div>
+      <div class="panel-row"><span>Data / horário</span><b id="ag-when"></b></div>
+      <div class="panel-row"><span>Valor da sessão</span><b id="ag-price" style="color:var(--gold)"></b></div>
+      <div style="margin-top:12px;font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between">
+        <span>Progresso do pacote</span><strong style="color:var(--gold)">Sessão 3 de 5</strong>
+      </div>
+      <div class="pkg-bar"><i style="width:60%"></i></div>
+    </div>
+
+    <button type="button" class="cta-btn" id="btn-confirm">Confirmar agendamento</button>
+  </section>
+
+  <!-- PACOTES -->
+  <section class="screen" id="scr-pacotes">
+    <h1 class="sec-title">Meus pacotes</h1>
+    <p class="sec-sub">Acompanhe sessões realizadas e agende a próxima em um toque.</p>
+    <div id="pkg-list"></div>
+  </section>
+
+  <!-- PERFIL -->
+  <section class="screen" id="scr-perfil">
+    <h1 class="sec-title">Perfil demonstrativo</h1>
+    <p class="sec-sub">Preferências do aplicativo personalizáveis para cada cliente.</p>
+
+    <div class="pref-row">
+      <div><b>Lembretes de sessão</b><small>Aviso automático antes do horário</small></div>
+      <button type="button" class="toggle on" data-tog aria-label="Ativar lembretes"></button>
+    </div>
+    <div class="pref-row">
+      <div><b>Novidades e protocolos</b><small>Condições especiais para pacientes</small></div>
+      <button type="button" class="toggle" data-tog aria-label="Ativar novidades"></button>
+    </div>
+    <div class="pref-row">
+      <div><b>Histórico de pacotes</b><small>Acompanhamento de evolução</small></div>
+      <button type="button" class="toggle on" data-tog aria-label="Ativar histórico"></button>
+    </div>
+
+    <a class="cta-btn" style="display:block;text-align:center;text-decoration:none" href="https://wa.me/5571986549155?text=Ol%C3%A1!%20Testei%20a%20demo%20de%20Est%C3%A9tica%20do%20axis%20hub%20e%20quero%20um%20app%20personalizado." target="_blank" rel="noopener">Quero este app para minha clínica</a>
+  </section>
+</div>
+
+<nav class="bottom-nav" aria-label="Navegação do aplicativo">
+  <button type="button" class="nav-btn on" data-nav="home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+    Início
+  </button>
+  <button type="button" class="nav-btn" data-nav="agenda">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    Agenda
+  </button>
+  <button type="button" class="nav-btn" data-nav="pacotes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/></svg>
+    Pacotes
+  </button>
+  <button type="button" class="nav-btn" data-nav="perfil">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+    Perfil
+  </button>
+</nav>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var TREATMENTS = [
+    {id:"limpeza", cat:"Facial", name:"Limpeza de Pele", min:60, price:180},
+    {id:"peeling", cat:"Facial", name:"Peeling Revitalizante", min:45, price:220},
+    {id:"drenagem", cat:"Corporal", name:"Drenagem Linfática", min:75, price:160},
+    {id:"radiofreq", cat:"Protocolos", name:"Protocolo Firmeza Gold", min:60, price:290},
+    {id:"spa-botanico", cat:"Spa", name:"Ritual Spa Botânico", min:90, price:340},
+    {id:"massagem", cat:"Spa", name:"Massagem Relaxante", min:60, price:175}
+  ];
+  var PACKAGES = [
+    {title:"Renovação Facial", done:3, total:5, svcId:"peeling", note:"Próxima sessão recomendada em 7 dias."},
+    {title:"Corpo & Drenagem", done:2, total:6, svcId:"drenagem", note:"Sessões semanais de 75 min."},
+    {title:"Ritual Botânico", done:4, total:4, svcId:"spa-botanico", note:"Pacote concluído · renove quando quiser."}
+  ];
+  var SLOTS = ["09:00","10:30","13:00","15:00","17:30"];
+  var dNames = ["DOM","SEG","TER","QUA","QUI","SEX","SÁB"];
+  var mNames = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+  var DAYS = [];
+  for(var i=0;i<6;i++){
+    var d = new Date(); d.setDate(d.getDate()+i);
+    DAYS.push({wd:dNames[d.getDay()], day:d.getDate(), label:dNames[d.getDay()] + ", " + d.getDate() + " " + mNames[d.getMonth()]});
+  }
+
+  var fmt = function(v){ return "R$ " + v.toFixed(2).replace(".", ","); };
+  var state = { cat:"Todos", svcId:"limpeza", dayIdx:0, slot:"10:30" };
+  var toastTimer = null;
+
+  function toast(msg){
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("on"); }, 2600);
+  }
+
+  function go(tab){
+    ["home","agenda","pacotes","perfil"].forEach(function(k){
+      document.getElementById("scr-"+k).classList.toggle("on", k===tab);
+    });
+    document.querySelectorAll(".nav-btn").forEach(function(b){
+      b.classList.toggle("on", b.getAttribute("data-nav")===tab);
+    });
+    if(tab==="agenda") renderAgenda();
+    if(tab==="pacotes") renderPackages();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  function renderServices(){
+    var list = TREATMENTS.filter(function(t){ return state.cat==="Todos" || t.cat===state.cat; });
+    document.getElementById("svc-list").innerHTML = list.map(function(t){
+      return '<div class="svc-card">' +
+        '<div class="svc-info"><b>' + t.name + '</b><div class="meta"><span>' + t.min + ' min</span> · ' + t.cat + ' · ' + fmt(t.price) + '</div></div>' +
+        '<button type="button" class="svc-btn" data-book="' + t.id + '">Agendar</button>' +
+      '</div>';
+    }).join("");
+    document.querySelectorAll("[data-book]").forEach(function(b){
+      b.addEventListener("click", function(){
+        state.svcId = b.getAttribute("data-book");
+        go("agenda");
+      });
+    });
+  }
+
+  function renderAgenda(){
+    document.getElementById("day-strip").innerHTML = DAYS.map(function(d,i){
+      return '<button type="button" class="day-btn' + (state.dayIdx===i?" on":"") + '" data-day="' + i + '"><small>' + d.wd + '</small><b>' + d.day + '</b></button>';
+    }).join("");
+    document.querySelectorAll("[data-day]").forEach(function(b){
+      b.onclick = function(){ state.dayIdx = parseInt(b.getAttribute("data-day"),10); renderAgenda(); };
+    });
+
+    document.getElementById("slot-list").innerHTML = SLOTS.map(function(s){
+      return '<button type="button" class="slot-btn' + (state.slot===s?" on":"") + '" data-slot="' + s + '">' + s + '</button>';
+    }).join("");
+    document.querySelectorAll("[data-slot]").forEach(function(b){
+      b.onclick = function(){ state.slot = b.getAttribute("data-slot"); renderAgenda(); };
+    });
+
+    var tr = TREATMENTS.filter(function(t){ return t.id===state.svcId; })[0] || TREATMENTS[0];
+    document.getElementById("ag-svc").textContent = tr.name;
+    document.getElementById("ag-dur").textContent = tr.min + " min";
+    document.getElementById("ag-when").textContent = DAYS[state.dayIdx].label + " · " + state.slot;
+    document.getElementById("ag-price").textContent = fmt(tr.price);
+  }
+
+  function renderPackages(){
+    document.getElementById("pkg-list").innerHTML = PACKAGES.map(function(pk){
+      var pct = Math.round((pk.done/pk.total)*100);
+      return '<div class="pkg-card">' +
+        '<div class="top"><b>' + pk.title + '</b><span>Sessão ' + pk.done + ' de ' + pk.total + '</span></div>' +
+        '<small>' + pk.note + '</small>' +
+        '<div class="pkg-bar"><i style="width:' + pct + '%"></i></div>' +
+        '<button type="button" class="pkg-act" data-pkg-book="' + pk.svcId + '">' + (pk.done < pk.total ? "Agendar próxima sessão" : "Renovar pacote") + '</button>' +
+      '</div>';
+    }).join("");
+    document.querySelectorAll("[data-pkg-book]").forEach(function(b){
+      b.onclick = function(){ state.svcId = b.getAttribute("data-pkg-book"); go("agenda"); };
+    });
+  }
+
+  document.querySelectorAll("#cat-pills .pill").forEach(function(p){
+    p.addEventListener("click", function(){
+      state.cat = p.getAttribute("data-cat");
+      document.querySelectorAll("#cat-pills .pill").forEach(function(x){ x.classList.toggle("on", x===p); });
+      renderServices();
+    });
+  });
+  document.querySelectorAll(".nav-btn").forEach(function(b){
+    b.addEventListener("click", function(){ go(b.getAttribute("data-nav")); });
+  });
+  document.querySelectorAll("[data-tog]").forEach(function(t){
+    t.addEventListener("click", function(){ t.classList.toggle("on"); });
+  });
+  document.getElementById("btn-confirm").addEventListener("click", function(){
+    var tr = TREATMENTS.filter(function(t){ return t.id===state.svcId; })[0];
+    toast("Sessão simulada: " + tr.name + " · " + DAYS[state.dayIdx].label + " às " + state.slot);
+  });
+
+  renderServices();
+})();
+</script>
+</body>
+</html>

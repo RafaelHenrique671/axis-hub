@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Cacau Atelier — Confeitaria Demo · axis hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#120B0A;
+    --ganache:#241614;
+    --card:#1B100E;
+    --gold:#D4A373;
+    --gold-dim:rgba(212,163,115,.14);
+    --gold-line:rgba(212,163,115,.34);
+    --cream:#F5E6D3;
+    --muted:rgba(245,230,211,.66);
+    --faint:rgba(245,230,211,.42);
+    --line:rgba(245,230,211,.10);
+    --pad-b:max(env(safe-area-inset-bottom,0px),14px);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--bg);color:var(--cream);font-family:'Inter',system-ui,-apple-system,sans-serif;min-height:100dvh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(540px 380px at 50% -40px,rgba(212,163,115,.12),transparent 70%);
+  }
+  button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+  img{display:block;max-width:100%}
+
+  .demo-bar{
+    position:sticky;top:0;z-index:40;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:9px 14px;background:rgba(18,11,10,.9);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);font-size:11.5px;color:var(--muted);
+  }
+  .demo-bar a{
+    color:var(--gold);text-decoration:none;font-weight:700;white-space:nowrap;
+    padding:4px 9px;border-radius:999px;border:1px solid var(--gold-line);background:var(--gold-dim);
+  }
+  .demo-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  .app{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:0 16px calc(108px + var(--pad-b))}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 0 12px;gap:10px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand-emblem{
+    width:38px;height:38px;border-radius:50%;background:var(--ganache);
+    border:1px solid var(--gold-line);display:grid;place-items:center;flex:0 0 38px;
+  }
+  .brand-emblem svg{width:24px;height:24px}
+  .brand-text b{display:block;font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;letter-spacing:.02em;line-height:1;color:var(--cream)}
+  .brand-text small{display:block;font-size:10px;color:var(--gold);letter-spacing:.14em;text-transform:uppercase;margin-top:2px}
+  .mode-tabs{display:flex;gap:4px;padding:3px;border-radius:999px;background:var(--ganache);border:1px solid var(--line)}
+  .mode-tab{padding:6px 11px;border-radius:999px;font-size:11.5px;font-weight:600;color:var(--muted);transition:all .16s ease}
+  .mode-tab.on{background:var(--gold);color:#120B0A}
+
+  .screen{display:none}
+  .screen.on{display:block;animation:fadeUp .28s ease}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  .hero-card{
+    position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--gold-line);
+    margin-bottom:14px;aspect-ratio:16/10;background:var(--ganache);
+  }
+  .hero-card img{width:100%;height:100%;object-fit:cover;filter:brightness(.78)}
+  .hero-grad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,11,10,.1) 0%,rgba(18,11,10,.92) 100%)}
+  .hero-copy{position:absolute;left:16px;right:16px;bottom:14px}
+  .hero-copy .eyebrow{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+  .hero-copy h1{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:700;line-height:1;margin-top:3px;color:var(--cream)}
+  .hero-copy p{font-size:12.5px;color:var(--muted);margin-top:4px}
+
+  .pills{display:flex;gap:7px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+  .pills::-webkit-scrollbar{display:none}
+  .pill{
+    flex:0 0 auto;padding:7px 13px;border-radius:999px;font-size:11.5px;font-weight:600;
+    letter-spacing:.04em;text-transform:uppercase;background:var(--card);border:1px solid var(--line);color:var(--muted);
+    transition:all .16s ease;
+  }
+  .pill.on{background:var(--gold);color:#120B0A;border-color:var(--gold)}
+
+  .status-strip{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .st-badge{
+    display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;
+    font-size:10.5px;font-weight:600;background:var(--ganache);border:1px solid var(--line);color:var(--muted);
+  }
+  .st-badge i{width:6px;height:6px;border-radius:50%;display:block}
+
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+  .pcard{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;
+    display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden;
+  }
+  .pcard-top{
+    height:92px;border-radius:12px;background:linear-gradient(145deg,#2c1a16,#170e0c);
+    border:1px solid rgba(212,163,115,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    position:relative;
+  }
+  .pcard-top svg{width:34px;height:34px;color:var(--gold);opacity:.92}
+  .pcard-price-chip{
+    position:absolute;top:7px;right:7px;padding:3px 7px;border-radius:999px;
+    background:var(--gold);color:#120B0A;font-size:10.5px;font-weight:700;
+  }
+  .pcard b{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:700;line-height:1.05;color:var(--cream)}
+  .pcard small{font-size:11.5px;color:var(--muted);line-height:1.35;flex:1}
+  .stepper{
+    display:flex;align-items:center;justify-content:space-between;gap:6px;
+    padding:4px;border-radius:999px;background:var(--ganache);border:1px solid var(--line);margin-top:2px;
+  }
+  .stepper button{
+    width:26px;height:26px;border-radius:50%;background:rgba(212,163,115,.16);color:var(--gold);
+    font-size:16px;font-weight:700;display:grid;place-items:center;
+  }
+  .stepper span{font-size:12.5px;font-weight:700;min-width:18px;text-align:center}
+  .add-btn{
+    width:100%;padding:8px;border-radius:999px;background:var(--gold-dim);border:1px solid var(--gold-line);
+    color:var(--gold);font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  }
+
+  /* Builder */
+  .b-head{margin-bottom:14px}
+  .b-head h2{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;color:var(--cream)}
+  .b-prog-lbl{display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:8px 0 6px}
+  .b-prog{height:4px;border-radius:999px;background:var(--ganache);overflow:hidden}
+  .b-prog i{display:block;height:100%;background:var(--gold);transition:width .25s ease}
+
+  .b-group{margin-bottom:16px}
+  .b-group label{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:8px}
+  .opt-grid{display:flex;flex-wrap:wrap;gap:8px}
+  .opt-btn{
+    padding:9px 13px;border-radius:999px;background:var(--card);border:1px solid var(--line);
+    font-size:12.5px;font-weight:600;color:var(--cream);transition:all .16s ease;
+  }
+  .opt-btn.on{background:var(--gold);color:#120B0A;border-color:var(--gold)}
+
+  .day-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .day-btn{
+    padding:10px 4px;border-radius:12px;background:var(--card);border:1px solid var(--line);
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+  }
+  .day-btn small{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);font-weight:700}
+  .day-btn b{font-family:'Cormorant Garamond',serif;font-size:23px;font-weight:700;line-height:1}
+  .day-btn.on{background:var(--gold);color:#120B0A;border-color:var(--gold)}
+  .day-btn.on small{color:#120B0A;opacity:.72}
+
+  .b-summary{
+    background:var(--ganache);border:1px solid var(--gold-line);border-radius:16px;padding:14px;margin-top:10px;
+  }
+  .b-summary .row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);padding:3px 0}
+  .b-summary .row b{color:var(--cream);font-weight:600}
+  .b-summary .tot{border-top:1px solid var(--line);margin-top:8px;padding-top:9px;display:flex;justify-content:space-between;align-items:baseline}
+  .b-summary .tot span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:700}
+  .b-summary .tot strong{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;color:var(--gold)}
+
+  .sticky-cta{
+    position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:35;
+    width:100%;max-width:460px;padding:12px 16px calc(12px + var(--pad-b));
+    background:linear-gradient(180deg,rgba(18,11,10,0) 0%,rgba(18,11,10,.96) 28%,#120B0A 100%);
+  }
+  .cta-main{
+    width:100%;padding:14px 18px;border-radius:999px;background:var(--gold);color:#120B0A;
+    font-size:13.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    box-shadow:0 12px 30px rgba(212,163,115,.22);
+  }
+
+  .drawer{
+    position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.8);backdrop-filter:blur(10px);
+    display:none;align-items:flex-end;justify-content:center;
+  }
+  .drawer.on{display:flex}
+  .sheet{
+    width:100%;max-width:460px;max-height:88dvh;overflow-y:auto;
+    background:var(--card);border:1px solid var(--gold-line);border-radius:24px 24px 0 0;
+    padding:20px 18px calc(20px + var(--pad-b));
+  }
+  .sheet h2{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;margin-bottom:4px}
+  .sheet-sub{font-size:12.5px;color:var(--muted);margin-bottom:14px}
+  .cart-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .cart-item small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+  .cart-item strong{color:var(--gold);white-space:nowrap}
+  .sheet-tot{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0}
+  .sheet-tot strong{font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--gold)}
+  .btn-row{display:flex;flex-direction:column;gap:8px}
+  .btn-gold{width:100%;padding:13px;border-radius:999px;background:var(--gold);color:#120B0A;font-weight:700;font-size:13.5px;text-align:center;text-decoration:none;display:block}
+  .btn-out{width:100%;padding:11px;border-radius:999px;border:1px solid var(--line);color:var(--cream);font-weight:600;font-size:13px;text-align:center;text-decoration:none;display:block}
+
+  .foot-note{
+    margin-top:22px;padding:14px;border-radius:14px;background:var(--card);
+    border:1px solid var(--line);text-align:center;font-size:11.5px;line-height:1.45;color:var(--faint);
+  }
+  .foot-note strong{color:var(--gold)}
+</style>
+</head>
+<body>
+
+<div class="demo-bar">
+  <span>Modelo 06 · Demo interativa (100% personalizável)</span>
+  <a href="https://wa.me/5571986549155?text=Ol%C3%A1!%20Testei%20a%20demo%20de%20Confeitaria%20no%20axis%20hub%20e%20quero%20um%20app%20assim%20pra%20minha%20loja." target="_blank" rel="noopener">Quero esse app</a>
+</div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-emblem" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none">
+          <path d="M18 32c0-7 6-12 14-12s14 5 14 12H18z" stroke="#D4A373" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M21 32l4 18h14l4-18" stroke="#F5E6D3" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M25 18l3-7 4 4 4-4 3 7" stroke="#D4A373" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <b>Cacau Atelier</b>
+        <small>Encomendas · Demo</small>
+      </div>
+    </div>
+    <div class="mode-tabs" role="tablist">
+      <button type="button" class="mode-tab on" data-scr="vitrine">Vitrine</button>
+      <button type="button" class="mode-tab" data-scr="bolo">Monte seu bolo</button>
+    </div>
+  </header>
+
+  <!-- VITRINE -->
+  <section class="screen on" id="scr-vitrine">
+    <div class="hero-card">
+      <img src="../assets/nicho-confeitaria.webp" alt="Bolo artesanal de chocolate com ganache e macarons">
+      <div class="hero-grad"></div>
+      <div class="hero-copy">
+        <span class="eyebrow">Artesanal · personalizado · exclusivo</span>
+        <h1>Bolos Artesanais</h1>
+        <p>Encomende doces finos ou monte seu bolo sob medida em 4 passos.</p>
+      </div>
+    </div>
+
+    <div class="status-strip" aria-label="Status de exemplo">
+      <span class="st-badge"><i style="background:#56c271"></i>Confirmado</span>
+      <span class="st-badge"><i style="background:#D4A373"></i>Em preparo</span>
+      <span class="st-badge"><i style="background:#F5E6D3"></i>Agendado</span>
+    </div>
+
+    <div class="pills" id="cat-pills">
+      <button type="button" class="pill on" data-cat="Todos">Todos</button>
+      <button type="button" class="pill" data-cat="Bolos">Bolos</button>
+      <button type="button" class="pill" data-cat="Doces Finos">Doces Finos</button>
+      <button type="button" class="pill" data-cat="Kits Festa">Kits Festa</button>
+      <button type="button" class="pill" data-cat="Sobremesas">Sobremesas</button>
+    </div>
+
+    <div class="grid" id="prod-grid"></div>
+
+    <div class="foot-note">
+      <strong>Cacau Atelier</strong> é um modelo fictício do <strong>axis hub</strong>.<br>
+      Identidade visual, cardápio, preços, etapas de personalização e WhatsApp são 100% editáveis.
+    </div>
+  </section>
+
+  <!-- MONTE SEU BOLO -->
+  <section class="screen" id="scr-bolo">
+    <div class="b-head">
+      <h2>Monte seu Bolo</h2>
+      <div class="b-prog-lbl"><span>04 de 04 · Personalização</span><span id="b-step-pct">100%</span></div>
+      <div class="b-prog"><i id="b-prog-bar" style="width:100%"></i></div>
+    </div>
+
+    <div class="b-group">
+      <label>Tamanho</label>
+      <div class="opt-grid" id="opt-size"></div>
+    </div>
+    <div class="b-group">
+      <label>Massa</label>
+      <div class="opt-grid" id="opt-dough"></div>
+    </div>
+    <div class="b-group">
+      <label>Recheio</label>
+      <div class="opt-grid" id="opt-fill"></div>
+    </div>
+    <div class="b-group">
+      <label>Data de entrega</label>
+      <div class="day-strip" id="b-days"></div>
+    </div>
+
+    <div class="b-summary">
+      <div class="row"><span>Tamanho</span><b id="bs-size"></b></div>
+      <div class="row"><span>Massa</span><b id="bs-dough"></b></div>
+      <div class="row"><span>Recheio</span><b id="bs-fill"></b></div>
+      <div class="row"><span>Entrega</span><b id="bs-day"></b></div>
+      <div class="tot"><span>Total do bolo</span><strong id="bs-total"></strong></div>
+    </div>
+  </section>
+</div>
+
+<div class="sticky-cta">
+  <button type="button" class="cta-main" id="cta-main">Encomendar · Ver cesta</button>
+</div>
+
+<div class="drawer" id="cart-drawer" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <h2>Cesta de Encomendas</h2>
+    <p class="sheet-sub" id="cart-sub">Confira sua seleção demonstrativa antes de enviar.</p>
+    <div id="cart-items"></div>
+    <div class="sheet-tot"><span>Total estimado</span><strong id="cart-total">R$ 0,00</strong></div>
+    <div class="btn-row">
+      <button type="button" class="btn-gold" id="btn-finish">Simular envio da encomenda</button>
+      <a class="btn-out" href="https://wa.me/5571986549155?text=Ol%C3%A1!%20Testei%20a%20demo%20de%20Confeitaria%20e%20quero%20um%20app%20assim%20pra%20minha%20confeitaria." target="_blank" rel="noopener">Quero este modelo no meu negócio</a>
+      <button type="button" class="btn-out" id="btn-close-cart">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var PRODUCTS = [
+    {id:"fatia-belga", cat:"Bolos", name:"Fatia Cacau Belga", desc:"Camadas de ganache intensa 70% e cacau.", price:34.90},
+    {id:"entremet-avela", cat:"Bolos", name:"Entremet de Avelã", desc:"Mousse aerada com pralinê crocante.", price:42.00},
+    {id:"caixa-macarons", cat:"Doces Finos", name:"Caixa de Macarons", desc:"Seleção artesanal · 8 unidades.", price:48.50},
+    {id:"torta-ganache", cat:"Sobremesas", name:"Torta Ganache 70%", desc:"Massa amanteigada de cacau e brilho espelhado.", price:68.90},
+    {id:"kit-celebrar", cat:"Kits Festa", name:"Kit Festa Classic", desc:"Mini bolo + 20 doces finos artesanais.", price:159.00},
+    {id:"brigadeiros", cat:"Doces Finos", name:"Box Brigadeiros", desc:"Belga, pistache, caramelo e café · 12 un.", price:44.00}
+  ];
+  var SIZES = [
+    {id:"p", label:"P (10–12 fatias)", price:145},
+    {id:"m", label:"M (15–20 fatias)", price:185},
+    {id:"g", label:"G (25–30 fatias)", price:255}
+  ];
+  var DOUGHS = ["Cacau Belga 70%","Amêndoas","Baunilha com Nozes","Red Velvet"];
+  var FILLS = [
+    {label:"Ganache Intensa", add:0},
+    {label:"Pralinê de Avelã", add:20},
+    {label:"Caramelo Salgado", add:15},
+    {label:"Ninho com Frutas", add:18}
+  ];
+
+  var dNames = ["DOM","SEG","TER","QUA","QUI","SEX","SÁB"];
+  var mNames = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+  var DAYS = [];
+  for(var i=2;i<6;i++){
+    var d = new Date(); d.setDate(d.getDate()+i);
+    DAYS.push({wd:dNames[d.getDay()], day:d.getDate(), label:dNames[d.getDay()] + ", " + d.getDate() + " " + mNames[d.getMonth()]});
+  }
+
+  var fmt = function(v){ return "R$ " + v.toFixed(2).replace(".", ","); };
+  var cakeIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M12 7v4"/><path d="M12 3c.8 1 1 1.8 1 2.2a1 1 0 0 1-2 0C11 4.8 11.2 4 12 3z"/></svg>';
+
+  var state = { screen:"vitrine", cat:"Todos", cart:{}, customCakes:[], size:"m", dough:DOUGHS[0], fill:FILLS[0].label, dayIdx:0 };
+
+  function customPrice(){
+    var s = SIZES.filter(function(x){ return x.id===state.size; })[0];
+    var f = FILLS.filter(function(x){ return x.label===state.fill; })[0];
+    return (s ? s.price : 0) + (f ? f.add : 0);
+  }
+  function cartCount(){
+    var n = state.customCakes.length;
+    Object.keys(state.cart).forEach(function(k){ n += state.cart[k]; });
+    return n;
+  }
+  function cartTotal(){
+    var tot = state.customCakes.reduce(function(a,c){ return a + c.price; }, 0);
+    PRODUCTS.forEach(function(p){ tot += (state.cart[p.id] || 0) * p.price; });
+    return tot;
+  }
+
+  function renderGrid(){
+    var list = PRODUCTS.filter(function(p){ return state.cat==="Todos" || p.cat===state.cat; });
+    document.getElementById("prod-grid").innerHTML = list.map(function(p){
+      var q = state.cart[p.id] || 0;
+      var ctrl = q > 0
+        ? '<div class="stepper"><button type="button" data-dec="' + p.id + '">−</button><span>' + q + '</span><button type="button" data-inc="' + p.id + '">+</button></div>'
+        : '<button type="button" class="add-btn" data-inc="' + p.id + '">Adicionar</button>';
+      return '<div class="pcard">' +
+        '<div class="pcard-top">' + cakeIcon + '<span class="pcard-price-chip">' + fmt(p.price) + '</span></div>' +
+        '<b>' + p.name + '</b><small>' + p.desc + '</small>' + ctrl +
+      '</div>';
+    }).join("");
+    document.querySelectorAll("[data-inc]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var id = b.getAttribute("data-inc");
+        state.cart[id] = (state.cart[id] || 0) + 1;
+        renderGrid(); updateCta();
+      });
+    });
+    document.querySelectorAll("[data-dec]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var id = b.getAttribute("data-dec");
+        state.cart[id] = Math.max(0, (state.cart[id] || 0) - 1);
+        renderGrid(); updateCta();
+      });
+    });
+  }
+
+  function renderBuilder(){
+    document.getElementById("opt-size").innerHTML = SIZES.map(function(s){
+      return '<button type="button" class="opt-btn' + (state.size===s.id?" on":"") + '" data-sz="' + s.id + '">' + s.label + '</button>';
+    }).join("");
+    document.getElementById("opt-dough").innerHTML = DOUGHS.map(function(d){
+      return '<button type="button" class="opt-btn' + (state.dough===d?" on":"") + '" data-dg="' + d + '">' + d + '</button>';
+    }).join("");
+    document.getElementById("opt-fill").innerHTML = FILLS.map(function(f){
+      var txt = f.label + (f.add ? " (+" + fmt(f.add) + ")" : "");
+      return '<button type="button" class="opt-btn' + (state.fill===f.label?" on":"") + '" data-fl="' + f.label + '">' + txt + '</button>';
+    }).join("");
+    document.getElementById("b-days").innerHTML = DAYS.map(function(d,i){
+      return '<button type="button" class="day-btn' + (state.dayIdx===i?" on":"") + '" data-bd="' + i + '"><small>' + d.wd + '</small><b>' + d.day + '</b></button>';
+    }).join("");
+
+    document.querySelectorAll("[data-sz]").forEach(function(b){ b.onclick = function(){ state.size=b.getAttribute("data-sz"); renderBuilder(); updateCta(); }; });
+    document.querySelectorAll("[data-dg]").forEach(function(b){ b.onclick = function(){ state.dough=b.getAttribute("data-dg"); renderBuilder(); }; });
+    document.querySelectorAll("[data-fl]").forEach(function(b){ b.onclick = function(){ state.fill=b.getAttribute("data-fl"); renderBuilder(); updateCta(); }; });
+    document.querySelectorAll("[data-bd]").forEach(function(b){ b.onclick = function(){ state.dayIdx=parseInt(b.getAttribute("data-bd"),10); renderBuilder(); }; });
+
+    var szObj = SIZES.filter(function(x){ return x.id===state.size; })[0];
+    document.getElementById("bs-size").textContent = szObj.label;
+    document.getElementById("bs-dough").textContent = state.dough;
+    document.getElementById("bs-fill").textContent = state.fill;
+    document.getElementById("bs-day").textContent = DAYS[state.dayIdx].label;
+    document.getElementById("bs-total").textContent = fmt(customPrice());
+  }
+
+  function updateCta(){
+    var btn = document.getElementById("cta-main");
+    if(state.screen === "bolo"){
+      btn.textContent = "Adicionar bolo · " + fmt(customPrice());
+    } else {
+      var n = cartCount();
+      btn.textContent = n > 0 ? ("Ver cesta (" + n + ") · " + fmt(cartTotal())) : "Encomendar · Ver cesta";
+    }
+  }
+
+  function openCart(){
+    var html = "";
+    state.customCakes.forEach(function(c){
+      html += '<div class="cart-item"><div><b>Bolo Personalizado</b><small>' + c.desc + '</small></div><strong>' + fmt(c.price) + '</strong></div>';
+    });
+    PRODUCTS.forEach(function(p){
+      var q = state.cart[p.id] || 0;
+      if(q > 0) html += '<div class="cart-item"><div><b>' + q + '× ' + p.name + '</b><small>' + p.cat + '</small></div><strong>' + fmt(q*p.price) + '</strong></div>';
+    });
+    if(!html) html = '<p style="font-size:13px;color:var(--muted);padding:12px 0">Sua cesta está vazia. Adicione itens da vitrine ou monte um bolo!</p>';
+    document.getElementById("cart-items").innerHTML = html;
+    document.getElementById("cart-total").textContent = fmt(cartTotal());
+    document.getElementById("cart-sub").textContent = "Confira sua seleção demonstrativa antes de enviar.";
+    document.getElementById("cart-drawer").classList.add("on");
+  }
+
+  document.querySelectorAll(".mode-tab").forEach(function(t){
+    t.addEventListener("click", function(){
+      state.screen = t.getAttribute("data-scr");
+      document.querySelectorAll(".mode-tab").forEach(function(x){ x.classList.toggle("on", x===t); });
+      document.getElementById("scr-vitrine").classList.toggle("on", state.screen==="vitrine");
+      document.getElementById("scr-bolo").classList.toggle("on", state.screen==="bolo");
+      if(state.screen==="bolo") renderBuilder();
+      updateCta();
+      window.scrollTo({top:0, behavior:"smooth"});
+    });
+  });
+  document.querySelectorAll("#cat-pills .pill").forEach(function(p){
+    p.addEventListener("click", function(){
+      state.cat = p.getAttribute("data-cat");
+      document.querySelectorAll("#cat-pills .pill").forEach(function(x){ x.classList.toggle("on", x===p); });
+      renderGrid();
+    });
+  });
+  document.getElementById("cta-main").addEventListener("click", function(){
+    if(state.screen === "bolo"){
+      var sz = SIZES.filter(function(x){ return x.id===state.size; })[0];
+      state.customCakes.push({
+        desc: sz.label + " · " + state.dough + " · " + state.fill + " · " + DAYS[state.dayIdx].label,
+        price: customPrice()
+      });
+      state.screen = "vitrine";
+      document.querySelector('[data-scr="vitrine"]').click();
+      openCart();
+    } else {
+      openCart();
+    }
+  });
+  document.getElementById("btn-close-cart").addEventListener("click", function(){
+    document.getElementById("cart-drawer").classList.remove("on");
+  });
+  document.getElementById("btn-finish").addEventListener("click", function(){
+    document.getElementById("cart-sub").innerHTML = "<b style='color:var(--gold)'>Encomenda simulada com sucesso!</b> No app real da sua confeitaria, ela já vai formatada para o seu WhatsApp.";
+  });
+
+  renderGrid();
+  updateCta();
+})();
+</script>
+</body>
+</html>
