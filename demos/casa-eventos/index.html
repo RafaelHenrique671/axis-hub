@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Eventos Hall — Modelo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gold:#d9b36a; --gold-ink:#241a08; --ivory:#fdfaf3;
+    --ink:#1c2430; --muted:#5b6572; --paper:#ffffff; --line:#e7e2d6;
+    --night:#0b1220;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --ink:#eef1f6; --muted:#a7b0bf; --paper:#101724; --line:#263145; }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Jost",system-ui,sans-serif;color:var(--ink);background:var(--paper);
+       padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  img,video{display:block;max-width:100%}
+  a{color:inherit}
+
+  /* ---------- HERO : vídeo limpo no fundo, conteúdo em fluxo normal ---------- */
+  .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;
+        background:var(--night);color:var(--ivory);overflow:hidden}
+  .hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;
+    transform:translate3d(0,0,0);backface-visibility:hidden;pointer-events:none}
+  .hero-shade{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(6,10,20,.45) 0%,rgba(6,10,20,0) 24%,rgba(6,10,20,.18) 44%,rgba(6,10,20,.82) 100%)}
+  .hero-inner{position:relative;flex:1;display:flex;flex-direction:column;
+    width:min(1120px,100%);margin:0 auto;padding:22px 22px 34px}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .brand{font-family:"Marcellus",serif;font-size:1.15rem;letter-spacing:.22em;text-transform:uppercase}
+  .demo-pill{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
+    border:1px solid rgba(253,250,243,.55);border-radius:999px;padding:8px 14px;white-space:nowrap;
+    background:rgba(6,10,20,.28);backdrop-filter:blur(6px)}
+
+  .hero-copy{margin-top:auto;max-width:640px}
+  .eyebrow{margin:0 0 14px;font-size:.78rem;font-weight:500;letter-spacing:.38em;text-transform:uppercase;color:#eccf92;text-shadow:0 1px 12px rgba(0,0,0,.65)}
+  .hero-copy h1,.hero-copy .sub,.price-note,.scroll-hint{text-shadow:0 1px 16px rgba(0,0,0,.45)}
+  h1{font-family:"Marcellus",serif;font-weight:400;margin:0;
+     font-size:clamp(2.6rem,9vw,4.6rem);line-height:1.08;letter-spacing:.01em;text-wrap:balance}
+  h1 .ch{display:inline-block;opacity:0;filter:blur(10px);transform:translateY(14px);
+         animation:letra 1.15s cubic-bezier(.22,.61,.21,1) forwards}
+  @keyframes letra{to{opacity:1;filter:blur(0);transform:translateY(0)}}
+  .sub{margin:18px 0 0;font-size:1.08rem;font-weight:300;line-height:1.55;color:rgba(253,250,243,.92);max-width:34rem}
+  .kinds{margin:16px 0 0;font-size:.86rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(253,250,243,.85)}
+
+  .hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px 22px;margin-top:28px}
+  .cta{display:inline-flex;align-items:center;min-height:52px;padding:14px 30px;border-radius:999px;
+       background:var(--gold);color:var(--gold-ink);font-weight:600;font-size:1rem;text-decoration:none;
+       transition:transform .25s ease,background .25s ease}
+  .cta:hover{background:#e6c47e;transform:translateY(-1px)}
+  .price-note{font-size:.95rem;line-height:1.5;color:rgba(253,250,243,.92)}
+  .price-note strong{color:#fff;font-weight:600}
+
+  .rise{opacity:0;transform:translateY(16px);animation:rise 1s cubic-bezier(.22,.61,.21,1) forwards}
+  @keyframes rise{to{opacity:1;transform:translateY(0)}}
+  .d1{animation-delay:.15s}.d2{animation-delay:1.15s}.d3{animation-delay:1.35s}.d4{animation-delay:1.55s}
+
+  .scroll-hint{margin-top:30px;font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(253,250,243,.7)}
+
+  /* ---------- SEÇÕES (fluxo normal, nada sobreposto) ---------- */
+  section{width:min(1120px,100%);margin:0 auto;padding:64px 22px 8px}
+  .sec-eyebrow{margin:0 0 10px;font-size:.74rem;letter-spacing:.34em;text-transform:uppercase;color:#a07f3a}
+  @media (prefers-color-scheme: dark){.sec-eyebrow{color:var(--gold)}}
+  h2{font-family:"Marcellus",serif;font-weight:400;margin:0;font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.15}
+  .lead{margin:14px 0 0;color:var(--muted);font-size:1.05rem;line-height:1.6;max-width:42rem}
+
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:34px}
+  .card{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--paper)}
+  .card img{width:100%;aspect-ratio:4/5;object-fit:cover}
+  .card-body{padding:20px 20px 22px}
+  .card h3{font-family:"Marcellus",serif;font-weight:400;margin:0;font-size:1.3rem}
+  .card p{margin:8px 0 0;color:var(--muted);line-height:1.55;font-size:.98rem}
+
+  .values{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:34px}
+  .value{border:1px solid var(--line);border-radius:18px;padding:24px 22px}
+  .value .when{font-size:.78rem;letter-spacing:.26em;text-transform:uppercase;color:var(--muted)}
+  .value .amount{font-family:"Marcellus",serif;font-size:2.1rem;margin-top:10px}
+  .value p{margin:8px 0 0;color:var(--muted);line-height:1.55;font-size:.96rem}
+  .fineprint{margin:16px 0 0;font-size:.86rem;color:var(--muted)}
+
+  .reserve{margin:64px auto 0;width:min(1120px,100%);padding:0 22px 72px}
+  .reserve-box{border:1px solid var(--line);border-radius:22px;padding:30px 26px;
+    display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center}
+  .reserve-box h2{font-size:clamp(1.6rem,4.5vw,2.2rem)}
+  .field label{display:block;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .field input,.field select{width:100%;min-height:50px;padding:12px 14px;font:inherit;font-size:1rem;
+    color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:12px}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .copy-btn{margin-top:16px;width:100%;min-height:52px;border:0;border-radius:999px;cursor:pointer;
+    background:var(--gold);color:var(--gold-ink);font:inherit;font-weight:600;font-size:1rem;padding:14px 24px}
+  .copy-status{margin:12px 0 0;font-size:.92rem;color:var(--muted);min-height:1.4em}
+
+  footer{border-top:1px solid var(--line);padding:26px 22px 40px;text-align:center;color:var(--muted);font-size:.9rem}
+  footer .brand{color:var(--ink);font-size:.95rem;margin-bottom:8px}
+
+  @media (max-width:760px){
+    .cards,.values{grid-template-columns:1fr}
+    .card img{aspect-ratio:16/11}
+    .reserve-box{grid-template-columns:1fr}
+    .fields{grid-template-columns:1fr}
+    section{padding-top:48px}
+    .hero-inner{padding:18px 18px 28px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    h1 .ch,.rise{animation:none;opacity:1;filter:none;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <video class="hero-video" src="assets/video-fundo.mp4" poster="assets/poster.jpg"
+         autoplay muted loop playsinline preload="auto"
+         aria-label="Vídeo do Eventos Hall ao entardecer e durante festas"></video>
+  <div class="hero-shade" aria-hidden="true"></div>
+
+  <div class="hero-inner">
+    <div class="topbar rise d1">
+      <div class="brand">Eventos Hall</div>
+      <span class="demo-pill">Demonstração</span>
+    </div>
+
+    <div class="hero-copy">
+      <p class="eyebrow rise d1">Casamentos · Formaturas · Aniversários</p>
+      <h1 id="headline">Onde seu momento vira memória</h1>
+      <p class="sub rise d2">Uma casa com piscina, deck e salão aberto para celebrar sem pressa — do pôr do sol à última música.</p>
+      <div class="hero-actions rise d3">
+        <a class="cta" href="#reservar">Agendar uma visita</a>
+        <p class="price-note"><strong>Sábado R$ 850</strong> · <strong>Domingo R$ 800</strong><br>+ taxa de limpeza de R$ 150</p>
+      </div>
+      <p class="scroll-hint rise d4">Conheça o espaço ↓</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section aria-labelledby="espaco-titulo">
+    <p class="sec-eyebrow">O espaço</p>
+    <h2 id="espaco-titulo">O mesmo lugar, três climas de festa</h2>
+    <p class="lead">De dia, a piscina comanda. Ao entardecer, as luzes acendem. À noite, a casa vira cenário de formatura, casamento ou aniversário.</p>
+
+    <div class="cards">
+      <article class="card">
+        <img src="assets/foto-noite.webp" alt="Piscina e deck da casa durante o dia, com espreguiçadeiras e área gourmet ao fundo" loading="lazy">
+        <div class="card-body">
+          <h3>Durante o dia</h3>
+          <p>Piscina, deck de madeira e área gourmet coberta para almoços, chás e aniversários em família.</p>
+        </div>
+      </article>
+      <article class="card">
+        <img src="assets/foto-dia.webp" alt="Mesa de aniversário decorada em azul e branco ao lado da piscina" loading="lazy">
+        <div class="card-body">
+          <h3>Aniversários</h3>
+          <p>Espaço para a mesa do bolo, balões e convidados circulando entre a piscina e o salão.</p>
+        </div>
+      </article>
+      <article class="card">
+        <img src="assets/foto-aniversario.webp" alt="Jantar de formatura à noite, com mesa posta em preto e dourado ao lado da piscina iluminada" loading="lazy">
+        <div class="card-body">
+          <h3>À noite</h3>
+          <p>Iluminação quente, piscina acesa e clima de festa grande para formaturas e casamentos.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="valores-titulo">
+    <p class="sec-eyebrow">Valores</p>
+    <h2 id="valores-titulo">Preço claro antes da primeira mensagem</h2>
+    <p class="lead">Quem procura uma data vê o valor na hora — e já chega na conversa sabendo o que esperar.</p>
+
+    <div class="values">
+      <div class="value">
+        <div class="when">Sábado</div>
+        <div class="amount">R$ 850</div>
+        <p>Diária completa, com piscina, deck e salão.</p>
+      </div>
+      <div class="value">
+        <div class="when">Domingo</div>
+        <div class="amount">R$ 800</div>
+        <p>Diária completa, com piscina, deck e salão.</p>
+      </div>
+      <div class="value">
+        <div class="when">Limpeza</div>
+        <div class="amount">R$ 150</div>
+        <p>Taxa única por evento, para você só se preocupar com a festa.</p>
+      </div>
+    </div>
+    <p class="fineprint">Valores ilustrativos desta demonstração.</p>
+  </section>
+
+  <div class="reserve" id="reservar">
+    <div class="reserve-box">
+      <div>
+        <p class="sec-eyebrow">Reserva</p>
+        <h2>Escolha a data e monte sua mensagem</h2>
+        <p class="lead">Selecione o dia e o tipo de evento. A mensagem sai pronta para copiar e enviar.</p>
+      </div>
+      <form id="reserve-form">
+        <div class="fields">
+          <div class="field">
+            <label for="data">Data do evento</label>
+            <input type="date" id="data" name="data">
+          </div>
+          <div class="field">
+            <label for="tipo">Tipo de evento</label>
+            <select id="tipo" name="tipo">
+              <option>Aniversário</option>
+              <option>Casamento</option>
+              <option>Formatura</option>
+              <option>Outro evento</option>
+            </select>
+          </div>
+        </div>
+        <button class="copy-btn" type="submit">Copiar mensagem de reserva</button>
+        <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="brand">Eventos Hall</div>
+  <p>Página modelo de demonstração — fotos e valores ilustrativos.</p>
+</footer>
+
+<script>
+  // Letras do título surgindo suavemente, uma a uma.
+  (function () {
+    var h = document.getElementById('headline');
+    var text = h.textContent;
+    h.textContent = '';
+    h.setAttribute('aria-label', text);
+    var i = 0;
+    text.split(' ').forEach(function (word, wi, words) {
+      var w = document.createElement('span');
+      w.style.whiteSpace = 'nowrap';
+      w.setAttribute('aria-hidden', 'true');
+      word.split('').forEach(function (letter) {
+        var s = document.createElement('span');
+        s.className = 'ch';
+        s.textContent = letter;
+        s.style.animationDelay = (0.25 + i * 0.035) + 's';
+        i++;
+        w.appendChild(s);
+      });
+      h.appendChild(w);
+      if (wi < words.length - 1) h.appendChild(document.createTextNode(' '));
+    });
+  })();
+
+  // Vídeo de fundo: pausa para quem prefere menos movimento.
+  (function () {
+    var v = document.querySelector('.hero-video');
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      v.removeAttribute('autoplay');
+      v.pause();
+    }
+  })();
+
+  // Mensagem de reserva pronta para copiar.
+  document.getElementById('reserve-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var data = document.getElementById('data').value;
+    var tipo = document.getElementById('tipo').value;
+    var status = document.getElementById('copy-status');
+    var quando = 'uma data a combinar';
+    if (data) {
+      var parts = data.split('-');
+      quando = 'o dia ' + parts[2] + '/' + parts[1] + '/' + parts[0];
+    }
+    var msg = 'Olá! Vi a página do Eventos Hall e quero saber se ' + quando +
+              ' está livre para um evento de ' + tipo.toLowerCase() + '. Pode me passar os detalhes?';
+    function done() { status.textContent = 'Mensagem copiada: “' + msg + '”'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(msg).then(done, function () {
+        status.textContent = msg;
+      });
+    } else {
+      status.textContent = msg;
+    }
+  });
+</script>
+</body>
+</html>
