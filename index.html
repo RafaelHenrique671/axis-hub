@@ -1113,6 +1113,83 @@
     .model-card.is-highlighted{animation:none}
     html{scroll-behavior:auto}
   }
+
+  .hero-cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:center}
+  @media (min-width:1080px){.hero-cta-row{justify-content:flex-start}}
+  .hero-wa-link{
+    display:inline-flex;align-items:center;gap:7px;margin-top:14px;
+    font-size:13.5px;font-weight:600;color:var(--muted);
+    padding:8px 14px;border-radius:999px;border:1px solid var(--line-soft);
+    background:rgba(255,255,255,.03);
+    transition:color .18s ease,border-color .18s ease,background .18s ease;
+  }
+  .hero-wa-link:hover{color:#fff;border-color:var(--line);background:rgba(255,255,255,.07)}
+  .hero-wa-link svg{width:15px;height:15px}
+  .lb-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .models-login-link{
+    font-size:12.5px;font-weight:600;color:var(--faint);
+    text-decoration:underline;text-underline-offset:3px;
+  }
+  .models-login-link:hover{color:#fff}
+
+  /* ===== Modal Mini-briefing -> WhatsApp ===== */
+  .lead-modal{
+    position:fixed;inset:0;z-index:130;
+    background:rgba(0,0,0,.78);backdrop-filter:blur(10px);
+    display:none;align-items:flex-end;justify-content:center;padding:0;
+  }
+  .lead-modal.on{display:flex}
+  .lead-sheet{
+    width:100%;max-width:480px;max-height:92dvh;overflow-y:auto;
+    background:#0c0c0f;border:1px solid rgba(255,255,255,.16);
+    border-radius:26px 26px 0 0;
+    padding:22px 20px calc(22px + var(--bottom-pad));
+    box-shadow:0 -20px 60px rgba(0,0,0,.75);
+    display:flex;flex-direction:column;gap:14px;
+  }
+  @media (min-width:640px){
+    .lead-modal{align-items:center;padding:18px}
+    .lead-sheet{border-radius:24px;padding:24px}
+  }
+  .lead-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .lead-head h3{font-size:21px;font-weight:800;letter-spacing:-.03em;line-height:1.15}
+  .lead-head p{font-size:13px;line-height:1.4;color:var(--muted);margin-top:4px}
+  .lead-x{
+    flex:0 0 36px;width:36px;height:36px;border-radius:50%;
+    background:rgba(255,255,255,.07);border:1px solid var(--line-soft);
+    display:grid;place-items:center;color:#fff;
+  }
+  .lead-x:hover{background:rgba(255,255,255,.15)}
+  .lead-field{display:flex;flex-direction:column;gap:6px}
+  .lead-field label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.01em}
+  .lead-field input,.lead-field select{
+    width:100%;padding:12px 14px;border-radius:13px;
+    background:#15151a;border:1px solid rgba(255,255,255,.14);
+    color:#fff;font-family:inherit;font-size:14.5px;outline:none;
+    transition:border-color .18s ease;
+  }
+  .lead-field input:focus,.lead-field select:focus{border-color:rgba(255,255,255,.55)}
+  .lead-chips{display:flex;flex-wrap:wrap;gap:7px}
+  .lead-chip{
+    padding:8px 12px;border-radius:999px;font-size:12.5px;font-weight:600;
+    color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--line-soft);
+    transition:background .15s ease,color .15s ease,border-color .15s ease;
+  }
+  .lead-chip.on{background:#fff;color:#000;border-color:#fff}
+  .lead-send{
+    width:100%;display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    padding:14px 18px;border-radius:14px;
+    background:#fff;color:#000;font-size:14.5px;font-weight:700;letter-spacing:-.01em;
+    transition:opacity .15s ease,transform .15s ease;
+    margin-top:4px;
+  }
+  .lead-send:hover{opacity:.92}
+  .lead-send:active{transform:scale(.99)}
+  .lead-send svg{width:18px;height:18px}
+  .lead-sub-actions{display:flex;align-items:center;justify-content:center;gap:14px;font-size:12px;color:var(--faint)}
+  .lead-sub-actions button{font-size:12px;font-weight:600;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+  .lead-sub-actions button:hover{color:#fff}
+  .lead-hint{font-size:11.5px;color:var(--faint);text-align:center}
 </style>
 </head>
 <body class="no-tabbar">
@@ -1143,10 +1220,18 @@
     <div>
       <h1 class="headline rise d3">Entre em<br>órbita.</h1>
       <p class="sub rise d4">Todas as suas lojas em um só lugar. Catálogo, preço e promoção no seu controle.</p>
-      <button class="btn-primary rise d5" data-go="login">
-        Começar agora
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
-      </button>
+      <div class="hero-cta-row rise d5">
+        <button type="button" class="btn-primary" data-go="modelos">
+          Ver modelos
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+      <div class="hero-cta-row rise d5">
+        <button type="button" class="hero-wa-link" data-lead-model="Outro nicho">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          Quero meu app · Falar no WhatsApp
+        </button>
+      </div>
     </div>
   </section>
 
@@ -1274,8 +1359,8 @@
           <span class="model-status live">Demo ao vivo</span>
         </div>
         <div class="model-actions">
-          <button type="button" class="model-btn" data-model-zoom="0">Ver tela cheia</button>
-          <a class="model-btn primary" href="https://axis-demo-moda.vercel.app" target="_blank" rel="noopener">Abrir demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+          <a class="model-btn" href="https://axis-demo-moda.vercel.app" target="_blank" rel="noopener">Abrir demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+          <button type="button" class="model-btn primary" data-lead-model="Moda Atacado">Quero este modelo</button>
         </div>
       </div>
     </article>
@@ -1299,8 +1384,8 @@
           <span class="model-status live">Demo ao vivo</span>
         </div>
         <div class="model-actions">
-          <button type="button" class="model-btn" data-model-zoom="1">Ver tela cheia</button>
-          <a class="model-btn primary" href="https://axis-demo-pizza.vercel.app" target="_blank" rel="noopener">Abrir demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+          <a class="model-btn" href="https://axis-demo-pizza.vercel.app" target="_blank" rel="noopener">Abrir demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+          <button type="button" class="model-btn primary" data-lead-model="Pizzaria">Quero este modelo</button>
         </div>
       </div>
     </article>
@@ -1324,8 +1409,8 @@
           <span class="model-status live">Demo ao vivo</span>
         </div>
         <div class="model-actions">
-          <button type="button" class="model-btn" data-model-zoom="2">Ver tela cheia</button>
-          <a class="model-btn primary" href="https://axis-demo-sushi.vercel.app" target="_blank" rel="noopener">Abrir demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+          <a class="model-btn" href="https://axis-demo-sushi.vercel.app" target="_blank" rel="noopener">Abrir demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+          <button type="button" class="model-btn primary" data-lead-model="Sushi & Japa">Quero este modelo</button>
         </div>
       </div>
     </article>
@@ -1349,8 +1434,8 @@
           <span class="model-status live">Demo ao vivo</span>
         </div>
         <div class="model-actions">
-          <button type="button" class="model-btn" data-model-zoom="3">Ver tela cheia</button>
-          <a class="model-btn primary" href="https://axis-demo-burger.vercel.app" target="_blank" rel="noopener">Abrir demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+          <a class="model-btn" href="https://axis-demo-burger.vercel.app" target="_blank" rel="noopener">Abrir demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+          <button type="button" class="model-btn primary" data-lead-model="Hamburgueria">Quero este modelo</button>
         </div>
       </div>
     </article>
@@ -1375,7 +1460,7 @@
         </div>
         <div class="model-actions">
           <button type="button" class="model-btn" data-model-zoom="4">Ver tela cheia</button>
-          <button type="button" class="model-btn primary" data-go="login">Quero este modelo</button>
+          <button type="button" class="model-btn primary" data-lead-model="Barbearia">Quero este modelo</button>
         </div>
       </div>
     </article>
@@ -1400,7 +1485,7 @@
         </div>
         <div class="model-actions">
           <button type="button" class="model-btn" data-model-zoom="5">Ver tela cheia</button>
-          <button type="button" class="model-btn primary" data-go="login">Quero este modelo</button>
+          <button type="button" class="model-btn primary" data-lead-model="Confeitaria">Quero este modelo</button>
         </div>
       </div>
     </article>
@@ -1425,19 +1510,20 @@
         </div>
         <div class="model-actions">
           <button type="button" class="model-btn" data-model-zoom="6">Ver tela cheia</button>
-          <button type="button" class="model-btn primary" data-go="login">Quero este modelo</button>
+          <button type="button" class="model-btn primary" data-lead-model="Estética">Quero este modelo</button>
         </div>
       </div>
     </article>
   </section>
 
   <div class="models-cta">
-    <h3>Todos os modelos são ponto de partida</h3>
-    <p>A identidade visual, paleta de cores, tipografia, textos, fotos e fluxos de pedido são <strong>100% personalizáveis</strong> para o seu aplicativo web no <strong>axis hub</strong>.</p>
-    <button type="button" class="btn-primary" data-go="login">
-      Acessar painel
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
+    <h3>Pronto para ter o seu app?</h3>
+    <p>A identidade visual, paleta de cores, tipografia, textos, fotos e fluxos de pedido são <strong>100% personalizáveis</strong> para a sua loja no <strong>axis hub</strong>.</p>
+    <button type="button" class="btn-primary" data-lead-model="Outro nicho">
+      Solicitar pelo WhatsApp
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
     </button>
+    <button type="button" class="models-login-link" data-go="login">Já sou cliente · Acessar painel</button>
   </div>
 </main>
 
@@ -2197,8 +2283,71 @@
       <strong id="lb-title"></strong>
       <span id="lb-desc"></span>
     </div>
-    <a class="model-btn primary" id="lb-demo" href="#" target="_blank" rel="noopener" style="display:none">Abrir demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+    <div class="lb-btns">
+      <a class="model-btn" id="lb-demo" href="#" target="_blank" rel="noopener" style="display:none">Abrir demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+      <button type="button" class="model-btn primary" id="lb-request">Quero este modelo</button>
+    </div>
   </div>
+</div>
+
+<div class="lead-modal" id="lead-modal" role="dialog" aria-modal="true" aria-label="Solicitar modelo pelo WhatsApp">
+  <form class="lead-sheet" id="lead-form" novalidate>
+    <div class="lead-head">
+      <div>
+        <h3>Bora criar o seu app</h3>
+        <p>Preencha rapidinho e já abre no meu WhatsApp com tudo organizado.</p>
+      </div>
+      <button type="button" class="lead-x" id="lead-close" aria-label="Fechar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="lead-field">
+      <label for="lead-niche">Modelo base</label>
+      <select id="lead-niche">
+        <option value="Moda Atacado">Moda Atacado</option>
+        <option value="Pizzaria">Pizzaria</option>
+        <option value="Sushi & Japa">Sushi &amp; Japa</option>
+        <option value="Hamburgueria">Hamburgueria</option>
+        <option value="Barbearia">Barbearia</option>
+        <option value="Confeitaria">Confeitaria</option>
+        <option value="Estética">Estética</option>
+        <option value="Outro nicho">Outro nicho</option>
+      </select>
+    </div>
+
+    <div class="lead-field">
+      <label for="lead-name">Seu nome</label>
+      <input id="lead-name" type="text" placeholder="Ex.: João Silva" autocomplete="name">
+    </div>
+
+    <div class="lead-field">
+      <label for="lead-store">Nome da loja ou @ do Instagram</label>
+      <input id="lead-store" type="text" placeholder="Ex.: @minhaloja">
+    </div>
+
+    <div class="lead-field">
+      <label>O que você precisa?</label>
+      <div class="lead-chips" id="lead-chips">
+        <button type="button" class="lead-chip on" data-goal="Delivery / Catálogo">Delivery / Catálogo</button>
+        <button type="button" class="lead-chip" data-goal="Agendamento">Agendamento</button>
+        <button type="button" class="lead-chip" data-goal="Painel para editar preços">Painel pra editar preços</button>
+        <button type="button" class="lead-chip" data-goal="Quero saber valor e prazo">Saber valor e prazo</button>
+      </div>
+    </div>
+
+    <button type="submit" class="lead-send">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      Enviar no WhatsApp
+    </button>
+
+    <div class="lead-sub-actions">
+      <button type="button" id="lead-copy">Copiar mensagem</button>
+      <span>·</span>
+      <button type="button" id="lead-direct">Abrir WhatsApp direto</button>
+    </div>
+    <p class="lead-hint">WhatsApp: (71) 98654-9155 · resposta direta comigo.</p>
+  </form>
 </div>
 
 <div class="toast" id="toast" role="status"></div>
@@ -4168,6 +4317,95 @@
   document.getElementById("lb-close").addEventListener("click", closeLightbox);
   document.getElementById("lb-prev").addEventListener("click", function(){ renderLightbox(lbIndex - 1); });
   document.getElementById("lb-next").addEventListener("click", function(){ renderLightbox(lbIndex + 1); });
+
+  var OWNER_WA = "5571986549155";
+  var leadModal = document.getElementById("lead-modal");
+  var leadForm = document.getElementById("lead-form");
+  var leadNiche = document.getElementById("lead-niche");
+  var leadName = document.getElementById("lead-name");
+  var leadStore = document.getElementById("lead-store");
+
+  function openLeadModal(model){
+    if(model){
+      var found = false;
+      for(var i=0; i<leadNiche.options.length; i++){
+        if(leadNiche.options[i].value === model){
+          leadNiche.selectedIndex = i;
+          found = true;
+          break;
+        }
+      }
+      if(!found) leadNiche.value = "Outro nicho";
+    }
+    leadModal.classList.add("on");
+    document.body.style.overflow = "hidden";
+  }
+  function closeLeadModal(){
+    leadModal.classList.remove("on");
+    if(!lbEl.classList.contains("on")) document.body.style.overflow = "";
+  }
+  function buildLeadMessage(){
+    var goals = [];
+    document.querySelectorAll("#lead-chips .lead-chip.on").forEach(function(c){
+      goals.push(c.getAttribute("data-goal"));
+    });
+    var lines = ["Olá! Vim pelo axis hub e quero criar o app web da minha loja."];
+    lines.push("Modelo base: " + (leadNiche.value || "Outro nicho"));
+    if(leadName.value.trim()) lines.push("Nome: " + leadName.value.trim());
+    if(leadStore.value.trim()) lines.push("Loja / Instagram: " + leadStore.value.trim());
+    if(goals.length) lines.push("Objetivo: " + goals.join(", "));
+    return lines.join("\n");
+  }
+  function openOwnerWa(msg){
+    var url = "https://wa.me/" + OWNER_WA + "?text=" + encodeURIComponent(msg);
+    window.open(url, "_blank", "noopener");
+  }
+
+  document.querySelectorAll("[data-lead-model]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      openLeadModal(btn.getAttribute("data-lead-model"));
+    });
+  });
+  var lbRequestBtn = document.getElementById("lb-request");
+  if(lbRequestBtn){
+    lbRequestBtn.addEventListener("click", function(){
+      var m = MODELS_DATA[lbIndex];
+      closeLightbox();
+      openLeadModal(m ? m.niche : "Outro nicho");
+    });
+  }
+  document.querySelectorAll("#lead-chips .lead-chip").forEach(function(chip){
+    chip.addEventListener("click", function(){
+      chip.classList.toggle("on");
+    });
+  });
+  document.getElementById("lead-close").addEventListener("click", closeLeadModal);
+  leadModal.addEventListener("click", function(e){
+    if(e.target === leadModal) closeLeadModal();
+  });
+  leadForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    openOwnerWa(buildLeadMessage());
+    toast("Abrindo WhatsApp com sua solicitação pronta!");
+  });
+  document.getElementById("lead-direct").addEventListener("click", function(){
+    openOwnerWa("Olá! Vim pelo axis hub e quero saber mais sobre criar o app da minha loja.");
+  });
+  document.getElementById("lead-copy").addEventListener("click", function(){
+    var txt = buildLeadMessage();
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){
+        toast("Mensagem copiada!");
+      }, function(){
+        toast("Não foi possível copiar — use Enviar no WhatsApp.");
+      });
+    } else {
+      toast("Toque em Enviar no WhatsApp para mandar pronto.");
+    }
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && leadModal.classList.contains("on")) closeLeadModal();
+  });
   lbEl.addEventListener("click", function(e){
     if(e.target === lbEl) closeLightbox();
   });
